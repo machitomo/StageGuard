@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.0.2 — 2026-12-15
+
+- 拡張機能の本体を圧縮し、VSIXを約139KBから約111KBに小さくしました。動作に変更はありません。
+- Marketplaceのカテゴリに「Linters」を追加しました。
+
+The bundled extension is now minified, shrinking the VSIX from about 139 KB to 111 KB with no change in behavior. Adds the Linters Marketplace category.
+
 ## 1.0.1 — 2026-12-15
 
 - 「解除して開く」ボタンを「非推奨コメントを開く」に変更しました。動作は同じで、押すとステージングを解除してから差分を開きます。

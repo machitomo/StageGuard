@@ -1,4 +1,4 @@
-# StageGuard 1.0.1 実装メモ
+# StageGuard 1.0.2 実装メモ
 
 元の仕様: https://app.notion.com/p/435858feec3881aebbe4e8dc154179b6
 
@@ -51,5 +51,7 @@
 同日、機能変更なしで 1.0.0 とした。`npm test` 59 件と、`stageguard-1.0.0.vsix` をインストールしたExtension Hostの6項目が成功。VSIXはGitHub Releaseのタグ `v1.0.0` で配布する。
 
 同日、1.0.1 でボタン名を「非推奨コメントを開く」（英語は「Open Comment」）に変更した。動作は同じで、押すとステージングを解除してから差分を開く。`npm test` 59 件と、`stageguard-1.0.1.vsix` をインストールしたExtension Hostの6項目が成功した。
+
+同日、1.0.2 で本体をビルド時に圧縮し（`dist/extension.js` 635KB→343KB、VSIX 約139KB→約111KB）、Marketplaceのカテゴリに Linters を追加した。`npm test` 59 件と、`stageguard-1.0.2.vsix` をインストールしたExtension Hostの6項目が成功した。
 
 macOS/Linux、Remote、Marketplaceでの配布は、このWindows環境では実機検証していない。

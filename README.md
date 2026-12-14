@@ -15,7 +15,7 @@ Only the second line triggers a warning. StageGuard checks comments on added or 
 
 ## Install
 
-Download `stageguard-1.0.1.vsix` from the [latest release](https://github.com/machitomo/StageGuard/releases/latest). StageGuard is not on the Visual Studio Marketplace yet.
+Download `stageguard-1.0.2.vsix` from the [latest release](https://github.com/machitomo/StageGuard/releases/latest). StageGuard is not on the Visual Studio Marketplace yet.
 
 To build the VSIX yourself instead, use Node.js 22 or later, npm and Git:
 
@@ -26,7 +26,7 @@ npm ci
 npm run package
 ```
 
-1. In VS Code 1.96 or later, open Extensions, select **… → Install from VSIX**, and choose `stageguard-1.0.1.vsix`. Alternatively, run `code --install-extension stageguard-1.0.1.vsix`.
+1. In VS Code 1.96 or later, open Extensions, select **… → Install from VSIX**, and choose `stageguard-1.0.2.vsix`. Alternatively, run `code --install-extension stageguard-1.0.2.vsix`.
 2. Open a trusted Git repository with the built-in Git extension enabled. StageGuard also checks changes staged before the repository opened.
 3. In Source Control, stage a file or a selection containing a matching comment. The warning groups matches by repository and shows paths, staged line numbers and comments.
 
