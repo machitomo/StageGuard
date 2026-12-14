@@ -42,7 +42,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   const report = (error: unknown) => {
     output.appendLine(`[${new Date().toISOString()}] ${error instanceof Error ? error.message : String(error)}`);
   };
-  // Read-only documents for the "Unstage and Open" diff, keyed by URI. They hold the
+  // Read-only documents for the "Open Comment" diff, keyed by URI. They hold the
   // content captured at detection time, so later edits cannot shift the lines.
   const documents = new Map<string, string>();
   context.subscriptions.push(vscode.workspace.registerTextDocumentContentProvider('stageguard', {
@@ -152,8 +152,9 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     if (monitor.disposed) return;
     if (action?.title === open) {
       // Opening a match means the user is going to fix it, so take it out of the
-      // index first. No confirmation: the button label says it unstages. The diff
-      // shows the captured snapshot, so it is still correct after unstaging.
+      // index first. No confirmation, and the label does not mention it: the user
+      // only wants to see the comment, and fixing it needs the unstage anyway.
+      // The diff shows the captured snapshot, so it is still correct after unstaging.
       await unstageFindings(monitor, snapshot, findings);
       if (!monitor.disposed) await openFinding(monitor, snapshot, findings);
     }

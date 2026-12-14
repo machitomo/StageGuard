@@ -105,7 +105,7 @@ test('runtime: startup warnings default to on, with English fallback and the cur
     const warning = app.dialogs[0]!;
     assert.match(warning.message, /review before committing/);
     assert.match(warning.options.detail, /a.ts:13/);
-    assert.deepEqual(warning.actions.map(a => a.title), ['Unstage and Open', 'Unstage', 'Ignore']);
+    assert.deepEqual(warning.actions.map(a => a.title), ['Open Comment', 'Unstage', 'Ignore']);
     await app.nextScan(app.refresh);
     assert.equal(app.dialogs.length, 1);
     await app.commands.get('stageguard.settings')!();
@@ -150,7 +150,7 @@ test('runtime: confirmation unstages the selected hunk and leaves other changes 
 test('runtime: open unstages without confirmation and shows the captured staged content', async () => {
   const app = await setup();
   try {
-    app.responses.push(dialog => dialog.actions.find((action: any) => action.title === '解除して開く'));
+    app.responses.push(dialog => dialog.actions.find((action: any) => action.title === '非推奨コメントを開く'));
     await writeFile(join(app.root, 'a.ts'), app.initial + '// NOCOMMIT\n'); await app.git.run(['add', '.']);
     const working = '// worktree moved\n' + app.initial + '// NOCOMMIT\n';
     await writeFile(join(app.root, 'a.ts'), working);
@@ -175,7 +175,7 @@ test('runtime: open still shows the captured content when HEAD moved and unstagi
     app.responses.push(async dialog => {
       // HEAD can move while a warning is open; both sides must retain the captured content.
       await app.git.run(['commit', '--quiet', '-m', 'HEAD moved while dialog was open']);
-      return dialog.actions.find((action: any) => action.title === '解除して開く');
+      return dialog.actions.find((action: any) => action.title === '非推奨コメントを開く');
     });
     await writeFile(join(app.root, 'a.ts'), app.initial + '// NOCOMMIT\n'); await app.git.run(['add', '.']);
     await app.refresh(); await until(() => app.executions.some(args => args[0] === 'vscode.diff'), 'staged diff');
@@ -282,12 +282,12 @@ test('runtime: the language setting overrides the display language and applies i
     await app.nextScan(async () => app.configChanged.fire({ affectsConfiguration: () => true }));
     await app.nextScan(async () => { await writeFile(join(app.root, 'a.ts'), app.initial + '// DEBUG\n'); await app.git.run(['add', '.']); await app.refresh(); });
     await until(() => app.dialogs.length === 1, 'Japanese warning');
-    assert.deepEqual(app.dialogs[0]!.actions.map(a => a.title), ['解除して開く', 'ステージングを解除', '無視する']);
+    assert.deepEqual(app.dialogs[0]!.actions.map(a => a.title), ['非推奨コメントを開く', 'ステージングを解除', '無視する']);
     app.config.language = 'en';
     await app.nextScan(async () => app.configChanged.fire({ affectsConfiguration: () => true }));
     app.commands.get('stageguard.inspect')!();
     await until(() => app.dialogs.length === 2, 'English warning');
-    assert.deepEqual(app.dialogs[1]!.actions.map(a => a.title), ['Unstage and Open', 'Unstage', 'Ignore']);
+    assert.deepEqual(app.dialogs[1]!.actions.map(a => a.title), ['Open Comment', 'Unstage', 'Ignore']);
     app.config.language = 'auto';
     await app.nextScan(async () => app.configChanged.fire({ affectsConfiguration: () => true }));
     app.commands.get('stageguard.inspect')!();

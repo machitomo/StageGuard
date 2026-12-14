@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.1 — 2026-12-15
+
+- 「解除して開く」ボタンを「非推奨コメントを開く」に変更しました。動作は同じで、押すとステージングを解除してから差分を開きます。
+
+The "Unstage and Open" button is now "Open Comment". It still unstages the matching hunks before opening the diff.
+
 ## 1.0.0 — 2026-12-15
 
 - 最初の安定版です。0.3.0からの機能変更はありません。GitHub ReleaseでVSIXを配布します。

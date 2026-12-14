@@ -11,11 +11,11 @@ console.log(user);             // NOCOMMIT — remove before shipping
 
 Only the second line triggers a warning. StageGuard checks comments on added or modified lines, including new lines inside an existing block comment. It ignores deleted lines and untouched comments.
 
-![StageGuard warning listing two staged comments in src/cart.ts, with Unstage and Open, Unstage and Ignore buttons](images/screenshot-warning-en.png)
+![StageGuard warning listing two staged comments in src/cart.ts, with Open Comment, Unstage and Ignore buttons](images/screenshot-warning-en.png)
 
 ## Install
 
-Download `stageguard-1.0.0.vsix` from the [latest release](https://github.com/machitomo/StageGuard/releases/latest). StageGuard is not on the Visual Studio Marketplace yet.
+Download `stageguard-1.0.1.vsix` from the [latest release](https://github.com/machitomo/StageGuard/releases/latest). StageGuard is not on the Visual Studio Marketplace yet.
 
 To build the VSIX yourself instead, use Node.js 22 or later, npm and Git:
 
@@ -26,7 +26,7 @@ npm ci
 npm run package
 ```
 
-1. In VS Code 1.96 or later, open Extensions, select **… → Install from VSIX**, and choose `stageguard-1.0.0.vsix`. Alternatively, run `code --install-extension stageguard-1.0.0.vsix`.
+1. In VS Code 1.96 or later, open Extensions, select **… → Install from VSIX**, and choose `stageguard-1.0.1.vsix`. Alternatively, run `code --install-extension stageguard-1.0.1.vsix`.
 2. Open a trusted Git repository with the built-in Git extension enabled. StageGuard also checks changes staged before the repository opened.
 3. In Source Control, stage a file or a selection containing a matching comment. The warning groups matches by repository and shows paths, staged line numbers and comments.
 
@@ -34,7 +34,7 @@ Upgrading from 0.1.x? Disable the old `stageguard-local.stageguard` extension to
 
 ### Review a warning
 
-- **Unstage and Open** unstages the matching hunks without asking, as **Unstage** does, and then opens a read-only diff between HEAD and the staged snapshot at detection time. Your working files keep the comment so you can fix it. Choose an entry if there are several matches. Unsaved and unstaged edits cannot move the highlighted line.
+- **Open Comment** unstages the matching hunks without asking, as **Unstage** does, and then opens a read-only diff between HEAD and the staged snapshot at detection time. Your working files keep the comment so you can fix it. Choose an entry if there are several matches. Unsaved and unstaged edits cannot move the highlighted line.
 - **Unstage** lists the affected line ranges and asks for confirmation. It unstages *all* additions and deletions in each matching hunk and the entire file for a new file. Other hunks and working files stay intact. If the index has changed, StageGuard cancels and checks again.
 - **Ignore** or dismiss the dialog to acknowledge these matches. Shifting a comment down by adding unrelated lines does not repeat the warning. Unstage and stage it again to get a new warning.
 
