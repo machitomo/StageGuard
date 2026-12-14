@@ -24,7 +24,7 @@ npm ci
 npm run package
 ```
 
-1. In VS Code 1.96 or later, open Extensions, select **… → Install from VSIX**, and choose the generated `stageguard-0.3.0.vsix`. Alternatively, run `code --install-extension stageguard-0.3.0.vsix`.
+1. In VS Code 1.96 or later, open Extensions, select **… → Install from VSIX**, and choose the generated `stageguard-1.0.0.vsix`. Alternatively, run `code --install-extension stageguard-1.0.0.vsix`.
 2. Open a trusted Git repository with the built-in Git extension enabled. StageGuard also checks changes staged before the repository opened.
 3. In Source Control, stage a file or a selection containing a matching comment. The warning groups matches by repository and shows paths, staged line numbers and comments.
 

@@ -21,7 +21,7 @@ npm ci
 npm run package
 ```
 
-1. VS Code 1.96以降の拡張機能画面で「…」→ **VSIXからのインストール**を選び、作成された `stageguard-0.3.0.vsix` を指定します。`code --install-extension stageguard-0.3.0.vsix` でもインストールできます。
+1. VS Code 1.96以降の拡張機能画面で「…」→ **VSIXからのインストール**を選び、作成された `stageguard-1.0.0.vsix` を指定します。`code --install-extension stageguard-1.0.0.vsix` でもインストールできます。
 2. Gitリポジトリを開きます。標準のGit拡張を有効にしてください。すでにステージ済みの変更も検査します。
 3. ソース管理からファイル・選択範囲をステージングします。
 4. 対象のコメントがあれば、ファイル名・ステージ済み行番号・コメントをまとめたモーダルが表示されます。

@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.0 — 2026-12-15
+
+- 最初の安定版です。0.3.0からの機能変更はありません。GitHub ReleaseでVSIXを配布します。
+
+First stable release, with no functional changes from 0.3.0. The VSIX is distributed through GitHub Releases.
+
 ## 0.3.0 — 2026-12-15
 
 - 設定 `stageguard.language`（`auto` / `en` / `ja`）を追加しました。警告・ボタン・出力の言語をVS Codeの表示言語と別に選べます。変更はすぐ反映されます。
