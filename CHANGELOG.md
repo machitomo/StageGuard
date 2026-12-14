@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.2 — 2026-12-15
+
+- 「該当箇所を開く」を「解除して開く」に変更しました。検出を含む変更ブロックのステージングを確認なしで解除してから差分を開きます。
+
+- 作業フォルダーの不要なファイルがVSIXに含まれないように、同梱ファイルを許可リストで指定しました。
+
+"Open Match" is now "Unstage and Open": it unstages the matching hunks without a confirmation, then opens the diff.
+
 ## 0.2.1 — 2026-12-15
 
 - C/C++の `u8'a'` などの接頭辞付き文字リテラルを桁区切りと誤認し、以降のコメントを検出できない問題を修正しました。

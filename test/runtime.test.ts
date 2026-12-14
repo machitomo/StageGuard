@@ -34,7 +34,7 @@ async function setup(staged = false, duringStartup?: (git: GitRepository, refres
     changed.fire();
   }
   const dialogs: { message: string; options: any; actions: any[] }[] = [], commands = new Map<string, (...args: any[]) => unknown>(), executions: any[][] = [];
-  const providers = new Map<string, any>(), logs: string[] = [];
+  const providers = new Map<string, any>(), logs: string[] = [], notices: string[] = [];
   const responses: ((dialog: any) => any)[] = [];
   const config: Record<string, unknown> = { debounceMs: 50, inspectOnStartup };
   const fake = {
@@ -42,7 +42,8 @@ async function setup(staged = false, duringStartup?: (git: GitRepository, refres
     window: {
       createOutputChannel: () => ({ appendLine: (line: string) => logs.push(line), dispose() {} }),
       showWarningMessage: async (message: string, options: any, ...actions: any[]) => {
-        if (!options?.modal) throw new Error('Unexpected warning: ' + message + '\n' + logs.join('\n'));
+        // Non-modal warnings report failures. Record them; dispose() fails the test unless it checked and cleared them.
+        if (!options?.modal) { notices.push(message); return undefined; }
         const dialog = { message, options, actions }; dialogs.push(dialog);
         return responses.shift()?.(dialog);
       },
@@ -88,8 +89,11 @@ async function setup(staged = false, duringStartup?: (git: GitRepository, refres
     await until(() => scans > 0, 'initial scan'); await pause(30);
   } finally { loader._load = originalLoad; }
   return {
-    root, git, initial, dialogs, responses, refresh, changed, opened, closed, repository, config, configChanged, commands, executions, providers,
-    async dispose() { subscriptions.reverse().forEach(item => item.dispose()); GitRepository.prototype.scan = originalScan; await pause(150); await rm(root, { recursive: true, force: true, maxRetries: 8, retryDelay: 150 }); },
+    root, git, initial, dialogs, responses, refresh, changed, opened, closed, repository, config, configChanged, commands, executions, providers, notices,
+    async dispose() {
+      subscriptions.reverse().forEach(item => item.dispose()); GitRepository.prototype.scan = originalScan; await pause(150); await rm(root, { recursive: true, force: true, maxRetries: 8, retryDelay: 150 });
+      assert.deepEqual(notices, [], 'Unexpected warning\n' + logs.join('\n'));
+    },
     async nextScan(action: () => Promise<void>) { const before = scans; await action(); await until(() => scans > before, 'scan'); await pause(50); }
   };
 }
@@ -101,7 +105,7 @@ test('runtime: startup warnings default to on, with English fallback and the cur
     const warning = app.dialogs[0]!;
     assert.match(warning.message, /review before committing/);
     assert.match(warning.options.detail, /a.ts:13/);
-    assert.deepEqual(warning.actions.map(a => a.title), ['Open Match', 'Unstage', 'Ignore']);
+    assert.deepEqual(warning.actions.map(a => a.title), ['Unstage and Open', 'Unstage', 'Ignore']);
     await app.nextScan(app.refresh);
     assert.equal(app.dialogs.length, 1);
     await app.commands.get('stageguard.settings')!();
@@ -143,22 +147,44 @@ test('runtime: confirmation unstages the selected hunk and leaves other changes 
   } finally { await app.dispose(); }
 });
 
-test('runtime: open uses immutable staged content even when the worktree has moved', async () => {
+test('runtime: open unstages without confirmation and shows the captured staged content', async () => {
   const app = await setup();
   try {
-    app.responses.push(async dialog => {
-      // HEAD can move while a warning is open; both sides must retain the captured content.
-      await app.git.run(['commit', '--quiet', '-m', 'HEAD moved while dialog was open']);
-      return dialog.actions.find((action: any) => action.title === '該当箇所を開く');
-    });
+    app.responses.push(dialog => dialog.actions.find((action: any) => action.title === '解除して開く'));
     await writeFile(join(app.root, 'a.ts'), app.initial + '// NOCOMMIT\n'); await app.git.run(['add', '.']);
-    await writeFile(join(app.root, 'a.ts'), '// worktree moved\n' + app.initial);
+    const working = '// worktree moved\n' + app.initial + '// NOCOMMIT\n';
+    await writeFile(join(app.root, 'a.ts'), working);
     await app.refresh(); await until(() => app.executions.some(args => args[0] === 'vscode.diff'), 'staged diff');
+    assert.equal(app.dialogs.length, 1, 'no confirmation dialog');
+    assert.equal(await app.git.run(['show', ':a.ts']), app.initial);
+    assert.equal(await readFile(join(app.root, 'a.ts'), 'utf8'), working);
     const command = app.executions.find(args => args[0] === 'vscode.diff')!;
     const provider = app.providers.get('stageguard');
     assert.equal(provider.provideTextDocumentContent(command[1]), app.initial);
     assert.equal(provider.provideTextDocumentContent(command[2]), app.initial + '// NOCOMMIT\n');
     assert.equal(command[4].selection.startLine, 12);
+    // The change was unstaged, so restaging it must warn again.
+    await app.git.run(['add', '.']); await app.refresh();
+    await until(() => app.dialogs.length === 2, 'warning after restaging');
+  } finally { await app.dispose(); }
+});
+
+test('runtime: open still shows the captured content when HEAD moved and unstaging is refused', async () => {
+  const app = await setup();
+  try {
+    app.responses.push(async dialog => {
+      // HEAD can move while a warning is open; both sides must retain the captured content.
+      await app.git.run(['commit', '--quiet', '-m', 'HEAD moved while dialog was open']);
+      return dialog.actions.find((action: any) => action.title === '解除して開く');
+    });
+    await writeFile(join(app.root, 'a.ts'), app.initial + '// NOCOMMIT\n'); await app.git.run(['add', '.']);
+    await app.refresh(); await until(() => app.executions.some(args => args[0] === 'vscode.diff'), 'staged diff');
+    assert.deepEqual(app.notices.splice(0), ['StageGuard: ステージ済みの内容が変わったため解除を中止しました。再検査します。']);
+    assert.match(await app.git.run(['show', 'HEAD:a.ts']), /NOCOMMIT/, 'the commit is left alone');
+    const command = app.executions.find(args => args[0] === 'vscode.diff')!;
+    const provider = app.providers.get('stageguard');
+    assert.equal(provider.provideTextDocumentContent(command[1]), app.initial);
+    assert.equal(provider.provideTextDocumentContent(command[2]), app.initial + '// NOCOMMIT\n');
   } finally { await app.dispose(); }
 });
 

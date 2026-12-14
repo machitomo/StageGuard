@@ -34,7 +34,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
   const report = (error: unknown) => {
     output.appendLine(`[${new Date().toISOString()}] ${error instanceof Error ? error.message : String(error)}`);
   };
-  // Read-only documents for the "Open Match" diff, keyed by URI. They hold the
+  // Read-only documents for the "Unstage and Open" diff, keyed by URI. They hold the
   // content captured at detection time, so later edits cannot shift the lines.
   const documents = new Map<string, string>();
   context.subscriptions.push(vscode.workspace.registerTextDocumentContentProvider('stageguard', {
@@ -144,7 +144,13 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       { title: open }, { title: unstage }, { title: ignore, isCloseAffordance: true }
     );
     if (monitor.disposed) return;
-    if (action?.title === open) await openFinding(monitor, snapshot, findings);
+    if (action?.title === open) {
+      // Opening a match means the user is going to fix it, so take it out of the
+      // index first. No confirmation: the button label says it unstages. The diff
+      // shows the captured snapshot, so it is still correct after unstaging.
+      await unstageFindings(monitor, snapshot, findings);
+      if (!monitor.disposed) await openFinding(monitor, snapshot, findings);
+    }
     if (action?.title === unstage) {
       // List the exact staged line ranges that will be unstaged, and ask again.
       const changes = selectedChanges(snapshot, findings);
@@ -156,18 +162,26 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
         { modal: true, detail: ui.detail + '\n\n' + ranges.join('\n') }, confirm
       );
       if (answer !== confirm || monitor.disposed) return;
-      try {
-        await monitor.git.unstage(snapshot, findings);
-        // Staging the same lines again should warn again.
-        monitor.tracker.forget(findings);
-        // Refresh Source Control now instead of waiting for the file watcher.
-        try { await monitor.repository.status(); } catch (error) { report(error); }
-      } catch (error) {
-        report(error);
-        void vscode.window.showWarningMessage(error instanceof StaleSnapshot ? ui.changed : ui.unstageFailed);
-      }
-      schedule(monitor);
+      await unstageFindings(monitor, snapshot, findings);
     }
+  }
+
+  /**
+   * Unstage the hunks that contain `findings`, then inspect again. Failures are
+   * logged and shown as a non-modal warning; they never throw.
+   */
+  async function unstageFindings(monitor: Monitor, snapshot: Snapshot, findings: Finding[]): Promise<void> {
+    try {
+      await monitor.git.unstage(snapshot, findings);
+      // Staging the same lines again should warn again.
+      monitor.tracker.forget(findings);
+      // Refresh Source Control now instead of waiting for the file watcher.
+      try { await monitor.repository.status(); } catch (error) { report(error); }
+    } catch (error) {
+      report(error);
+      void vscode.window.showWarningMessage(error instanceof StaleSnapshot ? ui.changed : ui.unstageFailed);
+    }
+    schedule(monitor);
   }
 
   /**

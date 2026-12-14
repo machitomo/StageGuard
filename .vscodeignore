@@ -1,18 +1,13 @@
-.tools/**
-.test-workspaces/**
-.vscode/**
-.github/**
-src/**
-test/**
-scripts/**
-docs/**
-images/*.svg
-dist/*.map
-node_modules/**
-out/test/**
-out/**
-tsconfig.json
-package-lock.json
-*.vsix
-*.log
-.gitignore
+# Allowlist: package only what the extension needs at runtime and on the
+# Marketplace page. Anything new in the folder stays out unless listed here.
+# package.json is always included by vsce.
+**
+!dist/extension.js
+!images/icon.png
+!package.nls.json
+!package.nls.ja.json
+!README.md
+!README.ja.md
+!CHANGELOG.md
+!LICENSE
+!THIRD_PARTY_NOTICES.md

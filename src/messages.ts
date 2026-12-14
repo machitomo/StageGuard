@@ -1,7 +1,7 @@
 // Static commands and settings use package.nls*.json. Keep the runtime messages
 // type-checked and independent of the VS Code module so Git can run in Node tests.
 const en = {
-  open: 'Open Match',
+  open: 'Unstage and Open',
   unstage: 'Unstage',
   ignore: 'Ignore',
   confirm: 'Unstage Listed Changes',
@@ -10,7 +10,7 @@ const en = {
   warning: (count: number) => count === 1
     ? 'StageGuard found a comment to review before committing.'
     : `StageGuard found ${count} comments to review before committing.`,
-  more: (count: number) => `${count} more. Select “Open Match” to see all matches.`,
+  more: (count: number) => `${count} more. Select “Unstage and Open” to see all matches.`,
   question: (count: number) => count === 1 ? 'Unstage this change?' : `Unstage these ${count} changes?`,
   detail: 'This unstages all additions and deletions in each listed hunk. New files are unstaged in full.\nOther hunks and your working files will stay intact.',
   changed: 'StageGuard canceled the operation because the Git index changed. Checking again.',
@@ -35,14 +35,14 @@ const en = {
 };
 
 const ja: typeof en = {
-  open: '該当箇所を開く',
+  open: '解除して開く',
   unstage: 'ステージングを解除',
   ignore: '無視する',
   confirm: '一覧の変更ブロックを解除',
   pick: 'StageGuard: 検出箇所',
   diff: 'StageGuard（検出時のステージ済み差分）',
   warning: count => `StageGuard: コミット非推奨のコメントが ${count} 件検出されました。`,
-  more: count => `ほか ${count} 件（「該当箇所を開く」で全件を表示）`,
+  more: count => `ほか ${count} 件（「解除して開く」で全件を表示）`,
   question: count => `StageGuard: ${count} 個の変更ブロックのステージングを解除しますか？`,
   detail: '検出コメントと同じ変更ブロック（ハンク）内の追加・削除も解除します。新規ファイルはファイル全体が対象です。\n別の変更ブロックと作業中のファイルは保持されます。',
   changed: 'StageGuard: ステージ済みの内容が変わったため解除を中止しました。再検査します。',

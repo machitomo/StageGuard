@@ -13,7 +13,7 @@ Only the second line triggers a warning. StageGuard checks comments on added or 
 
 ## Try it locally
 
-1. In VS Code 1.96 or later, open Extensions, select **… → Install from VSIX**, and choose `stageguard-0.2.1.vsix`.
+1. In VS Code 1.96 or later, open Extensions, select **… → Install from VSIX**, and choose `stageguard-0.2.2.vsix`.
 2. Open a trusted Git repository with the built-in Git extension enabled. StageGuard also checks changes staged before the repository opened.
 3. In Source Control, stage a file or a selection containing a matching comment. The warning groups matches by repository and shows paths, staged line numbers and comments.
 
@@ -21,7 +21,7 @@ Upgrading from 0.1.x? Disable the old `stageguard-local.stageguard` extension to
 
 ### Review a warning
 
-- **Open Match** opens a read-only diff between HEAD and the staged snapshot at detection time. Choose an entry if there are several matches. Unsaved and unstaged edits cannot move the highlighted line.
+- **Unstage and Open** unstages the matching hunks without asking, as **Unstage** does, and then opens a read-only diff between HEAD and the staged snapshot at detection time. Your working files keep the comment so you can fix it. Choose an entry if there are several matches. Unsaved and unstaged edits cannot move the highlighted line.
 - **Unstage** lists the affected line ranges and asks for confirmation. It unstages *all* additions and deletions in each matching hunk and the entire file for a new file. Other hunks and working files stay intact. If the index has changed, StageGuard cancels and checks again.
 - **Ignore** or dismiss the dialog to acknowledge these matches. Shifting a comment down by adding unrelated lines does not repeat the warning. Unstage and stage it again to get a new warning.
 
