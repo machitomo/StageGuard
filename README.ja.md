@@ -4,6 +4,8 @@
 
 たとえば、`const text = "// DEBUG";` は文字列なので警告しません。同じ行に `// NOCOMMIT` とコメントを書くと、ステージした時点で警告します。
 
+![src/cart.ts の2件のコメントを示すStageGuardの警告。「解除して開く」「ステージングを解除」「無視する」ボタン付き](images/screenshot-warning-ja.png)
+
 VS Codeの表示言語が日本語なら、警告・コマンド・設定を日本語で表示します。その他の言語では英語を使います。警告やボタンの言語は設定 `stageguard.language` で選べます。英語版の説明は `README.md` にあります。
 
 ## インストールと使い方

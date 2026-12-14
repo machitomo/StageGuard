@@ -6,6 +6,7 @@
   "publisher": "machitomo",
   "private": true,
   "license": "MIT",
+  "repository": { "type": "git", "url": "https://github.com/machitomo/StageGuard.git" },
   "icon": "images/icon.png",
   "engines": { "vscode": "^1.96.0", "node": ">=22" },
   "categories": ["Other"],

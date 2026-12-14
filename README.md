@@ -11,6 +11,8 @@ console.log(user);             // NOCOMMIT — remove before shipping
 
 Only the second line triggers a warning. StageGuard checks comments on added or modified lines, including new lines inside an existing block comment. It ignores deleted lines and untouched comments.
 
+![StageGuard warning listing two staged comments in src/cart.ts, with Unstage and Open, Unstage and Ignore buttons](images/screenshot-warning-en.png)
+
 ## Try it locally
 
 1. In VS Code 1.96 or later, open Extensions, select **… → Install from VSIX**, and choose `stageguard-0.3.0.vsix`.
