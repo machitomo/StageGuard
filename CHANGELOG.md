@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0 — 2026-12-15
+
+- 設定 `stageguard.language`（`auto` / `en` / `ja`）を追加しました。警告・ボタン・出力の言語をVS Codeの表示言語と別に選べます。変更はすぐ反映されます。
+
+Adds `stageguard.language` (`auto`, `en`, `ja`) to choose the language of warnings, buttons and output independently of the VS Code display language.
+
 ## 0.2.2 — 2026-12-15
 
 - 「該当箇所を開く」を「解除して開く」に変更しました。検出を含む変更ブロックのステージングを確認なしで解除してから差分を開きます。

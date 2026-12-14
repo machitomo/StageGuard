@@ -2,7 +2,7 @@
   "name": "stageguard",
   "displayName": "StageGuard",
   "description": "%description%",
-  "version": "0.2.2",
+  "version": "0.3.0",
   "publisher": "machitomo",
   "private": true,
   "license": "MIT",
@@ -29,7 +29,8 @@
         "stageguard.keywords": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true, "default": ["NOCOMMIT", "DEBUG"], "scope": "window", "description": "%keywords%" },
         "stageguard.caseSensitive": { "type": "boolean", "default": false, "scope": "window", "description": "%caseSensitive%" },
         "stageguard.debounceMs": { "type": "number", "default": 250, "minimum": 50, "maximum": 5000, "scope": "window", "description": "%debounceMs%" },
-        "stageguard.inspectOnStartup": { "type": "boolean", "default": true, "scope": "window", "description": "%inspectOnStartup%" }
+        "stageguard.inspectOnStartup": { "type": "boolean", "default": true, "scope": "window", "description": "%inspectOnStartup%" },
+        "stageguard.language": { "type": "string", "enum": ["auto", "en", "ja"], "enumDescriptions": ["%language.auto%", "%language.en%", "%language.ja%"], "default": "auto", "scope": "window", "description": "%language%" }
       }
     }
   },

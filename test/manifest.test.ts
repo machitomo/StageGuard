@@ -16,7 +16,7 @@ test('the workspace has one set of defaults, with startup checks enabled', () =>
 
 test('Japanese and English cover each command, setting and manifest description', () => {
   const tokens = [manifest.description, ...manifest.contributes.commands.map((c: { title: string }) => c.title),
-    ...Object.values<{ description: string }>(settings).map(s => s.description)];
+    ...Object.values<{ description: string; enumDescriptions?: string[] }>(settings).flatMap(s => [s.description, ...(s.enumDescriptions ?? [])])];
   for (const locale of ['package.nls.json', 'package.nls.ja.json']) {
     const strings = read(locale);
     assert.deepEqual(Object.keys(strings).map(k => '%' + k + '%').sort(), [...tokens].sort());

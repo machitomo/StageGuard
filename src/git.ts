@@ -23,7 +23,8 @@ export function digest(value: string): string { return createHash('sha256').upda
 
 /** One repository, identified by its top-level directory. */
 export class GitRepository {
-  constructor(readonly root: string, private readonly executable = 'git', private readonly ui = messagesFor('en')) {}
+  /** `ui` is replaced when the `stageguard.language` setting changes. */
+  constructor(readonly root: string, private readonly executable = 'git', public ui = messagesFor('en')) {}
 
   /** Run Git and decode its output as UTF-8. Use `runBytes` when the encoding is unknown. */
   async run(args: string[], input?: string): Promise<string> {

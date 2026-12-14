@@ -16,7 +16,7 @@ async function until(condition: () => boolean | Promise<boolean>, label: string)
   while (!await condition()) { if (Date.now() > deadline) throw new Error('Timed out: ' + label); await pause(25); }
 }
 
-async function setup(staged = false, duringStartup?: (git: GitRepository, refresh: () => Promise<void>) => Promise<void>, language = 'ja', inspectOnStartup?: boolean) {
+async function setup(staged = false, duringStartup?: (git: GitRepository, refresh: () => Promise<void>) => Promise<void>, language = 'ja', inspectOnStartup?: boolean, settings: Record<string, unknown> = {}) {
   const base = resolve('.test-workspaces'); await mkdir(base, { recursive: true });
   const root = await mkdtemp(join(base, 'runtime-')), git = new GitRepository(root);
   await git.run(['init', '--quiet']); await git.run(['config', 'user.email', 'test@stageguard.local']); await git.run(['config', 'user.name', 'StageGuard Test']);
@@ -36,7 +36,7 @@ async function setup(staged = false, duringStartup?: (git: GitRepository, refres
   const dialogs: { message: string; options: any; actions: any[] }[] = [], commands = new Map<string, (...args: any[]) => unknown>(), executions: any[][] = [];
   const providers = new Map<string, any>(), logs: string[] = [], notices: string[] = [];
   const responses: ((dialog: any) => any)[] = [];
-  const config: Record<string, unknown> = { debounceMs: 50, inspectOnStartup };
+  const config: Record<string, unknown> = { debounceMs: 50, inspectOnStartup, ...settings };
   const fake = {
     env: { language },
     window: {
@@ -272,5 +272,34 @@ test('runtime: malformed keyword and debounce settings do not break scanning', a
     app.config.keywords = 'NOCOMMIT';
     app.commands.get('stageguard.inspect')!();
     await until(() => app.dialogs.length === 2, 'string setting falls back to defaults');
+  } finally { await app.dispose(); }
+});
+
+test('runtime: the language setting overrides the display language and applies immediately', async () => {
+  const app = await setup(false, undefined, 'fr');
+  try {
+    app.config.language = 'ja';
+    await app.nextScan(async () => app.configChanged.fire({ affectsConfiguration: () => true }));
+    await app.nextScan(async () => { await writeFile(join(app.root, 'a.ts'), app.initial + '// DEBUG\n'); await app.git.run(['add', '.']); await app.refresh(); });
+    await until(() => app.dialogs.length === 1, 'Japanese warning');
+    assert.deepEqual(app.dialogs[0]!.actions.map(a => a.title), ['解除して開く', 'ステージングを解除', '無視する']);
+    app.config.language = 'en';
+    await app.nextScan(async () => app.configChanged.fire({ affectsConfiguration: () => true }));
+    app.commands.get('stageguard.inspect')!();
+    await until(() => app.dialogs.length === 2, 'English warning');
+    assert.deepEqual(app.dialogs[1]!.actions.map(a => a.title), ['Unstage and Open', 'Unstage', 'Ignore']);
+    app.config.language = 'auto';
+    await app.nextScan(async () => app.configChanged.fire({ affectsConfiguration: () => true }));
+    app.commands.get('stageguard.inspect')!();
+    await until(() => app.dialogs.length === 3, 'display-language warning');
+    assert.match(app.dialogs[2]!.message, /review before committing/, 'auto follows the display language (French falls back to English)');
+  } finally { await app.dispose(); }
+});
+
+test('runtime: a language chosen in settings is used from the first warning', async () => {
+  const app = await setup(true, undefined, 'ja', undefined, { language: 'en' });
+  try {
+    await until(() => app.dialogs.length === 1, 'startup warning');
+    assert.match(app.dialogs[0]!.message, /review before committing/);
   } finally { await app.dispose(); }
 });

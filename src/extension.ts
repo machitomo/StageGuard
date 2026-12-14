@@ -27,8 +27,16 @@ interface Monitor {
 const defaultKeywords = ['NOCOMMIT', 'DEBUG'];
 
 export async function activate(context: vscode.ExtensionContext): Promise<void> {
-  // The UI language is fixed for the session; VS Code restarts when it changes.
-  const ui = messagesFor(vscode.env.language);
+  // Read without a resource scope: user and workspace settings apply to every root.
+  const configuration = () => vscode.workspace.getConfiguration('stageguard');
+  // `stageguard.language` overrides the VS Code display language for runtime messages.
+  // `auto` (or any unknown value) follows VS Code, which restarts when its own language changes.
+  const chooseMessages = () => {
+    const language = configuration().get<string>('language', 'auto');
+    return messagesFor(language === 'en' || language === 'ja' ? language : vscode.env.language);
+  };
+  // Reassigned when the setting changes; functions below read it at call time.
+  let ui = chooseMessages();
   const output = vscode.window.createOutputChannel('StageGuard');
   context.subscriptions.push(output);
   const report = (error: unknown) => {
@@ -41,8 +49,6 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     provideTextDocumentContent: uri => documents.get(uri.toString()) ?? ''
   }));
   const monitors = new Map<string, Monitor>();
-  // Read without a resource scope: user and workspace settings apply to every root.
-  const configuration = () => vscode.workspace.getConfiguration('stageguard');
   // One queue for all repositories, so two modal dialogs never compete.
   const queue = new SerialQueue<Monitor>(showWarning, report);
 
@@ -257,6 +263,11 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     // Do not reset acknowledgements here: changing e.g. debounceMs must not re-show ignored or
     // startup-baseline findings. Findings for new keywords get new keys and are notified anyway.
     if (!event.affectsConfiguration('stageguard')) return;
+    if (event.affectsConfiguration('stageguard.language')) {
+      // Applies from the next dialog or message; one that is already open keeps its language.
+      ui = chooseMessages();
+      for (const monitor of monitors.values()) monitor.git.ui = ui;
+    }
     for (const monitor of monitors.values()) {
       // Forget the cached snapshot so the next scan applies the new settings.
       monitor.settingsKey = undefined;

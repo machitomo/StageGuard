@@ -13,7 +13,7 @@ Only the second line triggers a warning. StageGuard checks comments on added or 
 
 ## Try it locally
 
-1. In VS Code 1.96 or later, open Extensions, select **… → Install from VSIX**, and choose `stageguard-0.2.2.vsix`.
+1. In VS Code 1.96 or later, open Extensions, select **… → Install from VSIX**, and choose `stageguard-0.3.0.vsix`.
 2. Open a trusted Git repository with the built-in Git extension enabled. StageGuard also checks changes staged before the repository opened.
 3. In Source Control, stage a file or a selection containing a matching comment. The warning groups matches by repository and shows paths, staged line numbers and comments.
 
@@ -37,7 +37,8 @@ Run **StageGuard: Open Settings**. Workspace settings override user settings and
   "stageguard.keywords": ["NOCOMMIT", "DEBUG"],
   "stageguard.caseSensitive": false,
   "stageguard.debounceMs": 250,
-  "stageguard.inspectOnStartup": true
+  "stageguard.inspectOnStartup": true,
+  "stageguard.language": "auto"
 }
 ```
 
@@ -46,8 +47,9 @@ Run **StageGuard: Open Settings**. Workspace settings override user settings and
 - `caseSensitive` turns on exact letter case.
 - `debounceMs` waits 50–5000 ms after Git status events to group rapid updates.
 - `inspectOnStartup` warns about matches already staged when a repository opens. Turn it off to acknowledge those matches silently.
+- `language` sets the language of warnings, buttons and output: `auto` follows the VS Code display language, `en` is English and `ja` is Japanese. Changes apply immediately.
 
-Commands, settings and messages follow the VS Code display language. Japanese uses Japanese text. All other locales use English.
+Commands, settings and messages follow the VS Code display language. Japanese uses Japanese text. All other locales use English. Set `stageguard.language` to choose the language of warnings, buttons and output yourself; command names and the settings page always follow VS Code.
 
 ## Supported files
 

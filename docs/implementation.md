@@ -1,4 +1,4 @@
-# StageGuard 0.2.2 実装メモ
+# StageGuard 0.3.0 実装メモ
 
 元の仕様: https://app.notion.com/p/435858feec3881aebbe4e8dc154179b6
 
@@ -45,5 +45,7 @@
 同日、0.2.1 でコードレビューの修正4件（C/C++ の接頭辞付き文字リテラル、SCSS の引用符なし `url()`、自動検査を再び有効にしたときの再通知、不正な設定値）と回帰テスト4件を追加し、`npm test` 56 件が成功。`stageguard-0.2.1.vsix` を同じ検証用フォルダーにインストールし、VS Code 1.150.0 のExtension Hostで同じ6項目が成功した。
 
 同日、0.2.2 で「該当箇所を開く」を「解除して開く」に変更し、確認なしでステージングを解除してから差分を開くようにした。`npm test` 57 件が成功し、`stageguard-0.2.2.vsix` をインストールしたExtension Hostで同じ6項目が成功した。VSIXに含めるファイルは `.vscodeignore` の許可リストで指定する。
+
+同日、0.3.0 で設定 `stageguard.language`（`auto` / `en` / `ja`）を追加し、警告・ボタン・出力の言語を表示言語と別に選べるようにした。変更は次のメッセージから反映する。`npm test` 59 件が成功し、`stageguard-0.3.0.vsix` をインストールしたExtension Hostで同じ6項目が成功した。
 
 macOS/Linux、Remote、Marketplaceでの配布は、このWindows環境では実機検証していない。

@@ -4,13 +4,13 @@
 
 たとえば、`const text = "// DEBUG";` は文字列なので警告しません。同じ行に `// NOCOMMIT` とコメントを書くと、ステージした時点で警告します。
 
-VS Codeの表示言語が日本語なら、警告・コマンド・設定を日本語で表示します。その他の言語では英語を使います。英語版の説明は `README.md` にあります。
+VS Codeの表示言語が日本語なら、警告・コマンド・設定を日本語で表示します。その他の言語では英語を使います。警告やボタンの言語は設定 `stageguard.language` で選べます。英語版の説明は `README.md` にあります。
 
 ## インストールと使い方
 
 0.1.xから更新する場合は、旧版 `stageguard-local.stageguard` を無効にしてください。0.2.0は識別子が `machitomo.stageguard` に変わったため、両方を有効にすると警告が重複します。
 
-1. VS Codeの拡張機能画面で「…」→ **VSIXからのインストール**を選び、`stageguard-0.2.2.vsix` を指定します。
+1. VS Codeの拡張機能画面で「…」→ **VSIXからのインストール**を選び、`stageguard-0.3.0.vsix` を指定します。
 2. Gitリポジトリを開きます。標準のGit拡張を有効にしてください。すでにステージ済みの変更も検査します。
 3. ソース管理からファイル・選択範囲をステージングします。
 4. 対象のコメントがあれば、ファイル名・ステージ済み行番号・コメントをまとめたモーダルが表示されます。
@@ -33,7 +33,8 @@ VS Codeの表示言語が日本語なら、警告・コマンド・設定を日�
   "stageguard.keywords": ["NOCOMMIT", "DEBUG"],
   "stageguard.caseSensitive": false,
   "stageguard.debounceMs": 250,
-  "stageguard.inspectOnStartup": true
+  "stageguard.inspectOnStartup": true,
+  "stageguard.language": "auto"
 }
 ```
 
@@ -44,6 +45,7 @@ VS Codeの表示言語が日本語なら、警告・コマンド・設定を日�
 | `caseSensitive` | `false` | 大文字・小文字を区別するか |
 | `debounceMs` | `250` | 状態更新後の待機時間。50〜5000ms |
 | `inspectOnStartup` | `true` | 起動時にすでにステージ済みの内容も通知するか |
+| `language` | `"auto"` | 警告・ボタン・出力の言語。`auto` はVS Codeの表示言語、`en` は英語、`ja` は日本語。変更はすぐ反映 |
 
 語句は正規表現ではありません。英数字とアンダースコアの単語境界を考慮するため、`DEBUGGER` は `DEBUG` に一致しません。空の配列なら検出しません。`inspectOnStartup` をオフにすると、リポジトリを開いた時点の検出を通知済みとして記録します。
 
