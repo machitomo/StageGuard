@@ -2,7 +2,7 @@
 
 StageGuard warns you when a comment in a newly staged line contains `NOCOMMIT` or `DEBUG`. It reads the Git index, so a partial stage is checked exactly as staged.
 
-日本語の説明は同梱の `README.ja.md` にあります。VS Codeの表示言語に合わせて日本語または英語で表示します。
+日本語の説明は [README.ja.md](README.ja.md) にあります。VS Codeの表示言語に合わせて日本語または英語で表示します。
 
 ```ts
 const label = "// DEBUG";      // No warning for the string
@@ -13,9 +13,18 @@ Only the second line triggers a warning. StageGuard checks comments on added or 
 
 ![StageGuard warning listing two staged comments in src/cart.ts, with Unstage and Open, Unstage and Ignore buttons](images/screenshot-warning-en.png)
 
-## Try it locally
+## Install
 
-1. In VS Code 1.96 or later, open Extensions, select **… → Install from VSIX**, and choose `stageguard-0.3.0.vsix`.
+StageGuard is not on the Visual Studio Marketplace yet. Build the VSIX from source with Node.js 22 or later, npm and Git:
+
+```sh
+git clone https://github.com/machitomo/StageGuard.git
+cd StageGuard
+npm ci
+npm run package
+```
+
+1. In VS Code 1.96 or later, open Extensions, select **… → Install from VSIX**, and choose the generated `stageguard-0.3.0.vsix`. Alternatively, run `code --install-extension stageguard-0.3.0.vsix`.
 2. Open a trusted Git repository with the built-in Git extension enabled. StageGuard also checks changes staged before the repository opened.
 3. In Source Control, stage a file or a selection containing a matching comment. The warning groups matches by repository and shows paths, staged line numbers and comments.
 
@@ -85,4 +94,4 @@ Use Node.js 22 or later, npm, Git and VS Code. Run `npm ci`, `npm test`, `npm ru
 
 ## License
 
-MIT © 2026 machitomo. See `THIRD_PARTY_NOTICES.md` for bundled dependencies.
+MIT © 2026 machitomo. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for bundled dependencies.

@@ -6,13 +6,22 @@
 
 ![src/cart.ts の2件のコメントを示すStageGuardの警告。「解除して開く」「ステージングを解除」「無視する」ボタン付き](images/screenshot-warning-ja.png)
 
-VS Codeの表示言語が日本語なら、警告・コマンド・設定を日本語で表示します。その他の言語では英語を使います。警告やボタンの言語は設定 `stageguard.language` で選べます。英語版の説明は `README.md` にあります。
+VS Codeの表示言語が日本語なら、警告・コマンド・設定を日本語で表示します。その他の言語では英語を使います。警告やボタンの言語は設定 `stageguard.language` で選べます。英語版の説明は [README.md](README.md) にあります。
 
 ## インストールと使い方
 
 0.1.xから更新する場合は、旧版 `stageguard-local.stageguard` を無効にしてください。0.2.0は識別子が `machitomo.stageguard` に変わったため、両方を有効にすると警告が重複します。
 
-1. VS Codeの拡張機能画面で「…」→ **VSIXからのインストール**を選び、`stageguard-0.3.0.vsix` を指定します。
+StageGuardはまだVisual Studio Marketplaceで公開していません。Node.js 22以降、npm、Gitを用意し、ソースからVSIXを作成してください。
+
+```sh
+git clone https://github.com/machitomo/StageGuard.git
+cd StageGuard
+npm ci
+npm run package
+```
+
+1. VS Code 1.96以降の拡張機能画面で「…」→ **VSIXからのインストール**を選び、作成された `stageguard-0.3.0.vsix` を指定します。`code --install-extension stageguard-0.3.0.vsix` でもインストールできます。
 2. Gitリポジトリを開きます。標準のGit拡張を有効にしてください。すでにステージ済みの変更も検査します。
 3. ソース管理からファイル・選択範囲をステージングします。
 4. 対象のコメントがあれば、ファイル名・ステージ済み行番号・コメントをまとめたモーダルが表示されます。
@@ -92,10 +101,10 @@ npm run test:host
 npm run package
 ```
 
-この作業環境では、チェックサム確認済みのNode.jsを `.tools` に用意しています。PowerShellでは `powershell -ExecutionPolicy Bypass -File scripts/dev.ps1 test`、パッケージ作成は末尾を `package` に変更してください。通常インストール済みのNode.jsも利用できます。
+Windowsでは `scripts/dev.ps1` も使えます。`.tools` に `node-*-win-x64` フォルダーがあればそのNode.jsを、なければインストール済みのNode.jsを使います。PowerShellで `powershell -ExecutionPolicy Bypass -File scripts/dev.ps1 test` を実行し、パッケージ作成では末尾を `package` に変更してください。
 
 F5でExtension Development Hostを起動できます。変更後は `npm run compile` で再ビルドしてください。`test:host` はインストール済みVS Codeを使い、`.tools/host-profile` と `.tools/host-extensions-machitomo` の独立したプロファイルで検証します。別のVS Codeを使う場合は環境変数 `VSCODE_EXECUTABLE` を指定します。
 
 ## ライセンス
 
-MIT © 2026 machitomo。依存ライブラリの表記は `THIRD_PARTY_NOTICES.md` にあります。
+MIT © 2026 machitomo。依存ライブラリの表記は [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) にあります。
