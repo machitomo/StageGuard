@@ -1,0 +1,10 @@
+{
+  "description": "Warns about comments such as NOCOMMIT and DEBUG in staged Git changes.",
+  "inspect": "StageGuard: Inspect Staged Changes",
+  "settings": "StageGuard: Open Settings",
+  "enabled": "Automatically inspect staged changes.",
+  "keywords": "Look for these literal keywords in comments. Letters A–Z, digits and underscores form words, so DEBUG does not match DEBUGGER.",
+  "caseSensitive": "Match the case of keywords in comments.",
+  "debounceMs": "Time in milliseconds to wait after a Git status update before inspecting staged changes.",
+  "inspectOnStartup": "Warn about comments already staged when a repository opens. Turn this off to warn only about new findings."
+}

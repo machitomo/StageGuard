@@ -1,0 +1,8 @@
+node_modules/
+out/
+dist/
+.tools/
+.test-workspaces/
+.vscode-test/
+*.vsix
+*.log

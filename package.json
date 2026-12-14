@@ -1,0 +1,53 @@
+{
+  "name": "stageguard",
+  "displayName": "StageGuard",
+  "description": "%description%",
+  "version": "0.2.1",
+  "publisher": "machitomo",
+  "private": true,
+  "license": "MIT",
+  "icon": "images/icon.png",
+  "engines": { "vscode": "^1.96.0", "node": ">=22" },
+  "categories": ["Other"],
+  "keywords": ["git", "staging", "nocommit", "debug"],
+  "main": "./dist/extension.js",
+  "extensionKind": ["workspace"],
+  "activationEvents": ["onStartupFinished"],
+  "capabilities": {
+    "untrustedWorkspaces": { "supported": false },
+    "virtualWorkspaces": { "supported": false }
+  },
+  "contributes": {
+    "commands": [
+      { "command": "stageguard.inspect", "title": "%inspect%" },
+      { "command": "stageguard.settings", "title": "%settings%" }
+    ],
+    "configuration": {
+      "title": "StageGuard",
+      "properties": {
+        "stageguard.enabled": { "type": "boolean", "default": true, "scope": "window", "description": "%enabled%" },
+        "stageguard.keywords": { "type": "array", "items": { "type": "string", "minLength": 1 }, "uniqueItems": true, "default": ["NOCOMMIT", "DEBUG"], "scope": "window", "description": "%keywords%" },
+        "stageguard.caseSensitive": { "type": "boolean", "default": false, "scope": "window", "description": "%caseSensitive%" },
+        "stageguard.debounceMs": { "type": "number", "default": 250, "minimum": 50, "maximum": 5000, "scope": "window", "description": "%debounceMs%" },
+        "stageguard.inspectOnStartup": { "type": "boolean", "default": true, "scope": "window", "description": "%inspectOnStartup%" }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p . && node scripts/build.mjs",
+    "watch": "tsc -p . --watch",
+    "check": "tsc -p . --noEmit",
+    "test": "npm run compile && node --test out/test/*.test.js",
+    "test:host": "npm run compile && node scripts/test-host.mjs",
+    "package": "vsce package --no-dependencies --allow-missing-repository",
+    "vscode:prepublish": "npm run compile"
+  },
+  "dependencies": { "@babel/parser": "^7.28.5" },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/vscode": "^1.96.0",
+    "@vscode/vsce": "^3.7.1",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.9.0"
+  }
+}
