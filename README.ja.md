@@ -12,7 +12,9 @@ VS Codeの表示言語が日本語なら、警告・コマンド・設定を日�
 
 0.1.xから更新する場合は、旧版 `stageguard-local.stageguard` を無効にしてください。0.2.0は識別子が `machitomo.stageguard` に変わったため、両方を有効にすると警告が重複します。
 
-StageGuardはまだVisual Studio Marketplaceで公開していません。Node.js 22以降、npm、Gitを用意し、ソースからVSIXを作成してください。
+[最新のリリース](https://github.com/machitomo/StageGuard/releases/latest)から `stageguard-1.0.0.vsix` をダウンロードしてください。Visual Studio Marketplaceではまだ公開していません。
+
+自分でVSIXを作成する場合は、Node.js 22以降、npm、Gitを用意して次を実行します。
 
 ```sh
 git clone https://github.com/machitomo/StageGuard.git
@@ -21,7 +23,7 @@ npm ci
 npm run package
 ```
 
-1. VS Code 1.96以降の拡張機能画面で「…」→ **VSIXからのインストール**を選び、作成された `stageguard-1.0.0.vsix` を指定します。`code --install-extension stageguard-1.0.0.vsix` でもインストールできます。
+1. VS Code 1.96以降の拡張機能画面で「…」→ **VSIXからのインストール**を選び、`stageguard-1.0.0.vsix` を指定します。`code --install-extension stageguard-1.0.0.vsix` でもインストールできます。
 2. Gitリポジトリを開きます。標準のGit拡張を有効にしてください。すでにステージ済みの変更も検査します。
 3. ソース管理からファイル・選択範囲をステージングします。
 4. 対象のコメントがあれば、ファイル名・ステージ済み行番号・コメントをまとめたモーダルが表示されます。
