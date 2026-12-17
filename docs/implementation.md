@@ -1,4 +1,4 @@
-# StageGuard 1.0.2 実装メモ
+# StageGuard 1.0.3 実装メモ
 
 元の仕様: https://app.notion.com/p/435858feec3881aebbe4e8dc154179b6
 
@@ -9,7 +9,7 @@
 - 設定は `window` スコープ。ユーザー設定とワークスペース設定を使用し、複数フォルダーで共通の値を読む。`inspectOnStartup` の初期値は `true`。オフの場合だけ既存の検出を通知済みとして扱う。
 - VS Codeの表示言語が日本語なら日本語、それ以外は英語。`src/messages.ts` は警告・出力、`package.nls*.json` はコマンドと設定文を担当する。
 - 名前は StageGuard、Publisher ID は `machitomo`、ライセンスは MIT © 2026 machitomo。`images/icon.svg` の青い盾と白いブランチを256pxの `images/icon.png` として同梱する。
-- **公開は保留**。Publisher の登録や VSIX のアップロードは行っていない。公開前に Marketplace での名称重複、ID の取得可否、商標を再確認する。
+- 2026-12-18 に Publisher `machitomo` を作成し、1.0.3 から Visual Studio Marketplace で公開する（VSIX は Publisher 管理画面から手動アップロード）。名称は Marketplace と日米の商標データベースで確認済み。GitHub Release での VSIX 配布も続ける。
 - 解除単位は検出行を含むゼロコンテキストのハンク。対象範囲と同じハンク内の変更も含むことを確認画面に表示する。
 
 ## 仕様と実装の対応
@@ -53,5 +53,7 @@
 同日、1.0.1 でボタン名を「非推奨コメントを開く」（英語は「Open Comment」）に変更した。動作は同じで、押すとステージングを解除してから差分を開く。`npm test` 59 件と、`stageguard-1.0.1.vsix` をインストールしたExtension Hostの6項目が成功した。
 
 同日、1.0.2 で本体をビルド時に圧縮し（`dist/extension.js` 635KB→343KB、VSIX 約139KB→約111KB）、Marketplaceのカテゴリに Linters を追加した。`npm test` 59 件と、`stageguard-1.0.2.vsix` をインストールしたExtension Hostの6項目が成功した。
+
+2026-12-18、1.0.3 でREADMEのインストール手順をMarketplace版に変更した。動作の変更はない。
 
 macOS/Linux、Remote、Marketplaceでの配布は、このWindows環境では実機検証していない。

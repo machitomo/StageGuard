@@ -2,7 +2,7 @@
   "name": "stageguard",
   "displayName": "StageGuard",
   "description": "%description%",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "publisher": "machitomo",
   "private": true,
   "license": "MIT",

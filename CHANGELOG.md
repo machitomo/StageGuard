@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.3 — 2026-12-18
+
+- Visual Studio Marketplaceで公開しました。READMEのインストール手順をMarketplace版に変更し、VSIXでのインストールは別の方法として残しました。動作に変更はありません。
+
+StageGuard is now on the Visual Studio Marketplace. The README installs it from the Marketplace and keeps the VSIX as an alternative. No change in behavior.
+
 ## 1.0.2 — 2026-12-15
 
 - 拡張機能の本体を圧縮し、VSIXを約139KBから約111KBに小さくしました。動作に変更はありません。

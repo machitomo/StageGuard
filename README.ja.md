@@ -12,18 +12,7 @@ VS Codeの表示言語が日本語なら、警告・コマンド・設定を日�
 
 0.1.xから更新する場合は、旧版 `stageguard-local.stageguard` を無効にしてください。0.2.0は識別子が `machitomo.stageguard` に変わったため、両方を有効にすると警告が重複します。
 
-[最新のリリース](https://github.com/machitomo/StageGuard/releases/latest)から `stageguard-1.0.2.vsix` をダウンロードしてください。Visual Studio Marketplaceではまだ公開していません。
-
-自分でVSIXを作成する場合は、Node.js 22以降、npm、Gitを用意して次を実行します。
-
-```sh
-git clone https://github.com/machitomo/StageGuard.git
-cd StageGuard
-npm ci
-npm run package
-```
-
-1. VS Code 1.96以降の拡張機能画面で「…」→ **VSIXからのインストール**を選び、`stageguard-1.0.2.vsix` を指定します。`code --install-extension stageguard-1.0.2.vsix` でもインストールできます。
+1. VS Code 1.96以降の拡張機能画面で `StageGuard` を検索し、**インストール**を選びます。[Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=machitomo.stageguard) からのインストールや、`code --install-extension machitomo.stageguard` でもインストールできます。
 2. Gitリポジトリを開きます。標準のGit拡張を有効にしてください。すでにステージ済みの変更も検査します。
 3. ソース管理からファイル・選択範囲をステージングします。
 4. 対象のコメントがあれば、ファイル名・ステージ済み行番号・コメントをまとめたモーダルが表示されます。
@@ -35,6 +24,19 @@ npm run package
 - **無視する** / 閉じる: その検出を通知済みにします。上の行の追加などで行番号がずれても再通知しません。解除して再ステージすると再通知します。別の検出内容は新たに通知します。設定を変更しても通知済みの検出は再表示しません（新しく追加した語句による検出は通知します）。
 
 コマンドパレットの **StageGuard: ステージ済みの変更を検査** から手動で再検査できます。手動検査は無視した内容も再表示します。
+
+### VSIXからのインストール
+
+Marketplaceを使えない環境では、[最新のリリース](https://github.com/machitomo/StageGuard/releases/latest)から `stageguard-1.0.3.vsix` をダウンロードし、拡張機能画面の「…」→ **VSIXからのインストール**で指定します。`code --install-extension stageguard-1.0.3.vsix` でもインストールできます。VSIX版は自動更新されません。あとからMarketplace版をインストールすると置き換わります。
+
+自分でVSIXを作成する場合は、Node.js 22以降、npm、Gitを用意して次を実行します。
+
+```sh
+git clone https://github.com/machitomo/StageGuard.git
+cd StageGuard
+npm ci
+npm run package
+```
 
 ## 設定
 

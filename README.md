@@ -15,18 +15,7 @@ Only the second line triggers a warning. StageGuard checks comments on added or 
 
 ## Install
 
-Download `stageguard-1.0.2.vsix` from the [latest release](https://github.com/machitomo/StageGuard/releases/latest). StageGuard is not on the Visual Studio Marketplace yet.
-
-To build the VSIX yourself instead, use Node.js 22 or later, npm and Git:
-
-```sh
-git clone https://github.com/machitomo/StageGuard.git
-cd StageGuard
-npm ci
-npm run package
-```
-
-1. In VS Code 1.96 or later, open Extensions, select **… → Install from VSIX**, and choose `stageguard-1.0.2.vsix`. Alternatively, run `code --install-extension stageguard-1.0.2.vsix`.
+1. In VS Code 1.96 or later, open Extensions, search for `StageGuard` and select **Install**. You can also install it from the [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=machitomo.stageguard) or run `code --install-extension machitomo.stageguard`.
 2. Open a trusted Git repository with the built-in Git extension enabled. StageGuard also checks changes staged before the repository opened.
 3. In Source Control, stage a file or a selection containing a matching comment. The warning groups matches by repository and shows paths, staged line numbers and comments.
 
@@ -39,6 +28,19 @@ Upgrading from 0.1.x? Disable the old `stageguard-local.stageguard` extension to
 - **Ignore** or dismiss the dialog to acknowledge these matches. Shifting a comment down by adding unrelated lines does not repeat the warning. Unstage and stage it again to get a new warning.
 
 Run **StageGuard: Inspect Staged Changes** in the Command Palette to revisit ignored matches. Manual inspections also work when automatic checks are disabled.
+
+### Install from a VSIX
+
+Without Marketplace access, download `stageguard-1.0.3.vsix` from the [latest release](https://github.com/machitomo/StageGuard/releases/latest). In Extensions, select **… → Install from VSIX** and choose the file, or run `code --install-extension stageguard-1.0.3.vsix`. A VSIX install does not update automatically. Installing from the Marketplace later replaces it.
+
+To build the VSIX yourself, use Node.js 22 or later, npm and Git:
+
+```sh
+git clone https://github.com/machitomo/StageGuard.git
+cd StageGuard
+npm ci
+npm run package
+```
 
 ## Settings
 
