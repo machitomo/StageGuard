@@ -11,7 +11,7 @@ console.log(user);             // NOCOMMIT — remove before shipping
 
 Only the second line triggers a warning. StageGuard checks comments on added or modified lines, including new lines inside an existing block comment. It ignores deleted lines and untouched comments.
 
-![StageGuard warning listing two staged comments in src/cart.ts, with Open Comment, Unstage and Ignore buttons](images/screenshot-warning-en.png)
+![StageGuard warning listing two staged comments in src/cart.ts, with Open Comment and Ignore buttons](images/screenshot-warning-en.png)
 
 ## Install
 
