@@ -1,4 +1,4 @@
-// Reading the Git index and unstaging hunks, by running the Git executable.
+// Reading the Git index by running the Git executable. StageGuard never writes it.
 //
 // Everything is read from the index (the staged state), never from the working
 // tree, so a partially staged file is checked exactly as it will be committed.
@@ -8,8 +8,8 @@ import { execFile } from 'node:child_process';
 import { isUtf8 } from 'node:buffer';
 import { createHash } from 'node:crypto';
 import { commentsIn, matchingKeywords, supportsComments, UnsupportedSyntax } from './comments';
-import { indexPatch, parseDiff, restoreHunks, selectedChanges, stagedChanges, StagedChange } from './diff';
-import { ScanSettings, Snapshot, Finding } from './model';
+import { parseDiff, stagedChanges, StagedChange } from './diff';
+import { ScanSettings, Snapshot } from './model';
 
 /** Files larger than this on either side of the diff are skipped. */
 const maxFileBytes = 2 * 1024 * 1024;
@@ -93,11 +93,10 @@ export class GitRepository {
     // Both paths of a rename must be in the pathspec, or Git reports a deletion and an addition.
     const paths = oldPath ? [oldPath, path] : [path];
     // Fixed algorithm, prefixes and zero context: hunk boundaries must not depend on user config,
-    // because they decide exactly which lines "Unstage" reverts.
+    // because they are part of each finding's identity (see below).
     const bytes = await this.runBytes([...cachedDiff, '--full-index', '--unified=0', '--diff-algorithm=myers',
       '--src-prefix=a/', '--dst-prefix=b/', '--inter-hunk-context=0', '--', ...paths]);
-    // Validate deleted lines as well. Partial restoration needs both versions
-    // of the file to round-trip as UTF-8, including characters removed by edits.
+    // The diff is parsed as text, so it must be valid UTF-8 as a whole.
     if (!isUtf8(bytes)) { snapshot.skipped.push(path + ': ' + this.ui.diffEncoding); return; }
     const files = parseDiff(bytes.toString('utf8'));
     // Match by object IDs, so the diff is known to describe the same index state.
@@ -174,9 +173,9 @@ export class GitRepository {
           const identity = JSON.stringify([file.path, anchor, comment, matched]);
           const occurrence = occurrences.get(identity) ?? 0;
           occurrences.set(identity, occurrence + 1);
-          snapshot.findings.push({ path: file.path, line: added.line, comment, keywords, hunk: added.hunk, key: digest(identity + occurrence) });
+          snapshot.findings.push({ path: file.path, line: added.line, comment, keywords, key: digest(identity + occurrence) });
         }
-        // Keep diff and content only for files with findings: they are needed to open or unstage them.
+        // Keep diff and content only for files with findings: they are needed to open them.
         if (occurrences.size) {
           snapshot.files.push(file);
           snapshot.contents.set(file.path, source);
@@ -193,46 +192,5 @@ export class GitRepository {
   /** @throws StaleSnapshot if the index no longer matches `snapshot`. */
   async assertCurrent(snapshot: Snapshot): Promise<void> {
     if (await this.indexState() !== snapshot.indexState) throw new StaleSnapshot(this.ui.changed);
-  }
-
-  /**
-   * Unstage every hunk that contains one of `findings`, leaving other hunks and
-   * the working tree untouched.
-   *
-   * For each file, the target content is HEAD's version (all hunks selected), or
-   * the staged content with only the selected hunks reverted, written as a new
-   * object. One combined patch then moves every file from its captured staged
-   * object to the target, so the operation applies to all files or to none.
-   *
-   * @throws StaleSnapshot if the index changed since `snapshot` was taken.
-   */
-  async unstage(snapshot: Snapshot, findings: Finding[]): Promise<void> {
-    if (!findings.length) return;
-    await this.assertCurrent(snapshot);
-    let patch = '';
-    for (const { file, hunks } of selectedChanges(snapshot, findings)) {
-      let target = file.oldBlob;
-      if (hunks.length !== file.hunks.length) {
-        // A new file has one hunk with --unified=0, so this is only reached for files in HEAD.
-        if (!target) throw new Error(this.ui.newFile);
-        const original = await this.run(['cat-file', 'blob', target]);
-        const restored = restoreHunks(snapshot.contents.get(file.path)!, original, hunks, this.ui.invalidHunk);
-        // Store the partially reverted content as an object. Input from stdin is
-        // hashed as-is, without clean filters or line-ending conversion.
-        target = (await this.run(['hash-object', '-w', '--stdin'], restored)).trim();
-      }
-      patch += indexPatch(file, target, this.ui.invalidBlob);
-    }
-    const args = ['apply', '--cached'];
-    try {
-      // Validate first, then check the index once more just before writing it.
-      await this.run([...args, '--check', '-'], patch);
-      await this.assertCurrent(snapshot);
-      await this.run([...args, '-'], patch);
-    } catch (error) {
-      // If another stage raced the final apply, report the changed index.
-      if (!(error instanceof StaleSnapshot)) await this.assertCurrent(snapshot);
-      throw error;
-    }
   }
 }

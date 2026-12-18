@@ -23,9 +23,10 @@ Upgrading from 0.1.x? Disable the old `stageguard-local.stageguard` extension to
 
 ### Review a warning
 
-- **Open Comment** unstages the matching hunks without asking, as **Unstage** does, and then opens a read-only diff between HEAD and the staged snapshot at detection time. Your working files keep the comment so you can fix it. Choose an entry if there are several matches. Unsaved and unstaged edits cannot move the highlighted line.
-- **Unstage** lists the affected line ranges and asks for confirmation. It unstages *all* additions and deletions in each matching hunk and the entire file for a new file. Other hunks and working files stay intact. If the index has changed, StageGuard cancels and checks again.
+- **Open Comment** opens a read-only diff between HEAD and the staged snapshot at detection time, with the cursor on the match. Choose an entry if there are several matches. Unsaved and unstaged edits cannot move the highlighted line.
 - **Ignore** or dismiss the dialog to acknowledge these matches. Shifting a comment down by adding unrelated lines does not repeat the warning. Unstage and stage it again to get a new warning.
+
+StageGuard only warns. It never changes the index or your files: unstage the change or fix the comment yourself, for example from Source Control.
 
 Run **StageGuard: Inspect Staged Changes** in the Command Palette to revisit ignored matches. Manual inspections also work when automatic checks are disabled.
 
@@ -88,7 +89,7 @@ StageGuard skips files over 2 MiB on either side of the diff, non-UTF-8 diffs or
 
 ## Scope and privacy
 
-StageGuard warns after staging. It cannot block a commit. Git status events can arrive after a fast commit. Terminal staging can trigger a warning when VS Code refreshes, but there are no Git hooks or commit-time checks. VS Code must be running.
+StageGuard warns after staging. It never modifies the Git index and cannot block a commit. Git status events can arrive after a fast commit. Terminal staging can trigger a warning when VS Code refreshes, but there are no Git hooks or commit-time checks. VS Code must be running.
 
 Multiple repositories are supported. In Remote workspaces the extension runs on the workspace host. It is disabled for virtual and untrusted workspaces. It runs Git without a shell and sends no source code or telemetry to external services.
 

@@ -1,12 +1,14 @@
 // VS Code entry point: watches every Git repository, schedules inspections,
-// and shows the warning dialog with its Open / Unstage / Ignore actions.
+// and shows the warning dialog with its Open / Ignore actions.
+//
+// StageGuard only warns. It never changes the index: unstaging or fixing a
+// comment is left to the user.
 //
 // Flow: Git state change → debounce (schedule) → scan → FindingTracker decides
 // what is new → SerialQueue shows one modal at a time (showWarning).
 import * as vscode from 'vscode';
 import { basename, relative, sep } from 'node:path';
 import { messagesFor } from './messages';
-import { selectedChanges } from './diff';
 import { GitRepository, StaleSnapshot } from './git';
 import { GitAPI, GitExtension, Repository } from './gitApi';
 import { Finding, Snapshot } from './model';
@@ -143,52 +145,15 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
     monitor.tracker.acknowledge(findings);
     // Limit the dialog size: at most 30 findings and 400 characters per comment.
     const details = findings.slice(0, 30).map(f => `${f.path}:${f.line}\n${f.comment.length > 400 ? f.comment.slice(0, 400) + '…' : f.comment}`).join('\n\n');
-    const { open, unstage, ignore } = ui;
+    const { open, ignore } = ui;
     const action = await vscode.window.showWarningMessage(
       ui.warning(findings.length),
       { modal: true, detail: `${basename(monitor.git.root)}\n\n${details}${findings.length > 30 ? '\n\n' + ui.more(findings.length - 30) : ''}` },
-      { title: open }, { title: unstage }, { title: ignore, isCloseAffordance: true }
+      { title: open }, { title: ignore, isCloseAffordance: true }
     );
     if (monitor.disposed) return;
-    if (action?.title === open) {
-      // Opening a match means the user is going to fix it, so take it out of the
-      // index first. No confirmation, and the label does not mention it: the user
-      // only wants to see the comment, and fixing it needs the unstage anyway.
-      // The diff shows the captured snapshot, so it is still correct after unstaging.
-      await unstageFindings(monitor, snapshot, findings);
-      if (!monitor.disposed) await openFinding(monitor, snapshot, findings);
-    }
-    if (action?.title === unstage) {
-      // List the exact staged line ranges that will be unstaged, and ask again.
-      const changes = selectedChanges(snapshot, findings);
-      const ranges = changes.flatMap(({ file, hunks }) => hunks.map(hunk =>
-        `${file.path}:${hunk.newStart}–${hunk.newStart + hunk.newCount - 1}`));
-      const { confirm } = ui;
-      const answer = await vscode.window.showWarningMessage(
-        ui.question(ranges.length),
-        { modal: true, detail: ui.detail + '\n\n' + ranges.join('\n') }, confirm
-      );
-      if (answer !== confirm || monitor.disposed) return;
-      await unstageFindings(monitor, snapshot, findings);
-    }
-  }
-
-  /**
-   * Unstage the hunks that contain `findings`, then inspect again. Failures are
-   * logged and shown as a non-modal warning; they never throw.
-   */
-  async function unstageFindings(monitor: Monitor, snapshot: Snapshot, findings: Finding[]): Promise<void> {
-    try {
-      await monitor.git.unstage(snapshot, findings);
-      // Staging the same lines again should warn again.
-      monitor.tracker.forget(findings);
-      // Refresh Source Control now instead of waiting for the file watcher.
-      try { await monitor.repository.status(); } catch (error) { report(error); }
-    } catch (error) {
-      report(error);
-      void vscode.window.showWarningMessage(error instanceof StaleSnapshot ? ui.changed : ui.unstageFailed);
-    }
-    schedule(monitor);
+    // The diff shows the captured snapshot, so later edits cannot shift the lines.
+    if (action?.title === open) await openFinding(monitor, snapshot, findings);
   }
 
   /**
@@ -239,7 +204,7 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       monitor.subscription = repository.state.onDidChange(() => {
         // Remember removals immediately, even if a restage happens before
         // the debounce timer fires and other files stay staged throughout.
-        // Without this, unstage + restage within one debounce window would look
+        // Without this, an unstage + restage within one debounce window would look
         // like "no change" and the restaged comment would not warn.
         const seen = monitor.tracker.snapshot?.findings;
         if (seen?.length) {

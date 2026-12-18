@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { FindingTracker, SerialQueue } from '../src/notifications';
 import { Snapshot, Finding } from '../src/model';
-const finding = (key: string): Finding => ({ path: 'a.ts', line: 1, comment: '// DEBUG', keywords: ['DEBUG'], hunk: 0, key });
+const finding = (key: string): Finding => ({ path: 'a.ts', line: 1, comment: '// DEBUG', keywords: ['DEBUG'], key });
 const snapshot = (...keys: string[]): Snapshot => ({ hash: '', indexState: '', files: [], contents: new Map(), findings: keys.map(finding), skipped: [] });
 
 test('suppresses acknowledged findings and notifies again after unstaging', () => {

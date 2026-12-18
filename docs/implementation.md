@@ -10,7 +10,7 @@
 - VS Codeの表示言語が日本語なら日本語、それ以外は英語。`src/messages.ts` は警告・出力、`package.nls*.json` はコマンドと設定文を担当する。
 - 名前は StageGuard、Publisher ID は `machitomo`、ライセンスは MIT © 2026 machitomo。`images/icon.svg` の青い盾と白いブランチを256pxの `images/icon.png` として同梱する。
 - 2026-12-18 に Publisher `machitomo` を作成し、1.0.3 から Visual Studio Marketplace で公開する（初回は Publisher 管理画面から手動アップロード）。名称は Marketplace と日米の商標データベースで確認済み。以降は `vX.Y.Z` タグのプッシュで `.github/workflows/publish.yml` が動き、テスト・VSIX作成・Trusted Publishing（`vsce publish --oidc --packagePath`、vsce 4.1.1）でのMarketplace公開・VSIX付きGitHub Releaseの作成を行う。`workflow_dispatch` で手動実行すると公開せずにテストとVSIX作成だけを行う。
-- 解除単位は検出行を含むゼロコンテキストのハンク。対象範囲と同じハンク内の変更も含むことを確認画面に表示する。
+- 拡張は警告だけを行い、インデックスや作業ツリーを変更しない。ステージングの解除はユーザーが自分で行う（2026-12-18 に方針変更し、「ステージングを解除」ボタンと「非推奨コメントを開く」時の自動解除を削除）。
 
 ## 仕様と実装の対応
 
@@ -20,9 +20,8 @@
 | indexとHEADの差分、追加行の行番号 | `src/git.ts`, `src/diff.ts` |
 | コメントだけの検出、全文脈の考慮 | `src/comments.ts`, `src/literals.ts` |
 | 集約モーダルと各操作 | `src/extension.ts` |
-| 同一内容の抑制、解除後の再通知 | `src/notifications.ts` |
+| 同一内容の抑制、ユーザーが解除した後の再通知 | `src/notifications.ts` |
 | デバウンス、解析の直列化、複数repoのモーダル直列化 | `src/extension.ts`, `src/notifications.ts` |
-| 部分解除と作業ツリーの保持 | `src/diff.ts`, `src/git.ts` |
 
 モーダルを表示している間も、新しい変更を検査する。表示直前に差分が変わっていれば古い通知を破棄して再検査する。`inspectOnStartup` がオフのとき、通知を省くのは最初の読み取りだけで、起動中に変更があった場合の再検査では新しいコメントを通知する。
 
@@ -30,11 +29,11 @@
 
 `git diff --cached --raw -z --no-abbrev` で変更前後のオブジェクト ID とパスを取得し、同じ状態なら前回の解析結果を再利用する。`git cat-file --batch-check` で変更前後のサイズを確認し、対象ファイルごとに `git diff --cached --unified=0` を実行する。外部 diff と textconv は無効化する。差分の ID を照合し、インデックスに記録されていたオブジェクトから本文を取得する。解析の前後で状態が変わったら再検査する。
 
-部分解除では、ステージ済みの本文に対して選択したブロックだけを検出時の HEAD の内容に戻し、`git hash-object -w --stdin` で結果を保存する。すべてのブロックを戻す場合は既存のオブジェクトを再利用する。検出時と解除後の完全なオブジェクト ID を指定したパッチを作り、対象をまとめて `git apply --cached` で適用する。内容が一致しなければ Git が拒否するため、同じ文面の別の行に変更が適用されることはない。作業中のファイル、別ブロックの変更、リネームは保持する。
+「非推奨コメントを開く」は、検出時に読み取った HEAD とインデックスの内容を読み取り専用の差分として開く。インデックスへの書き込みは行わない。
 
 ## 検証
 
-`npm test` はコメント構文、差分パーサー、通知管理、実際のGitによる部分解除、模擬VS Code APIでのイベント〜警告〜各アクションを検証する。`npm run test:host` は実際のExtension Hostで拡張のロード、コマンド登録、標準Git APIでのステージング／解除と状態更新を検証する。
+`npm test` はコメント構文、差分パーサー、通知管理、実際のGitでの検出とインデックスを変更しないこと、模擬VS Code APIでのイベント〜警告〜各アクションを検証する。`npm run test:host` は実際のExtension Hostで拡張のロード、コマンド登録、標準Git APIでのステージング／解除と状態更新を検証する。
 
 2026-12-14、Windows 環境で自動テスト 42 件が成功。重複行の部分解除、解除直前の競合、UTF-8 以外の差分、21 MiB のファイルとの一括ステージング、空ファイル、起動時と再ステージ時の通知を含む。
 
@@ -55,5 +54,7 @@
 同日、1.0.2 で本体をビルド時に圧縮し（`dist/extension.js` 635KB→343KB、VSIX 約139KB→約111KB）、Marketplaceのカテゴリに Linters を追加した。`npm test` 59 件と、`stageguard-1.0.2.vsix` をインストールしたExtension Hostの6項目が成功した。
 
 2026-12-18、1.0.3 でREADMEのインストール手順をMarketplace版に変更した。動作の変更はない。
+
+同日、警告専用に方針を変更した。「ステージングを解除」ボタン、「非推奨コメントを開く」時の自動解除、`GitRepository.unstage` と部分解除用のパッチ生成を削除した。macOS で `npm test` 57 件が成功。
 
 macOS/Linux、Remote、Marketplaceでの配布は、このWindows環境では実機検証していない。

@@ -3,8 +3,8 @@
 //
 // Only the members StageGuard uses are declared, so the extension does not
 // depend on a copy of the full git.d.ts. The built-in Git extension is used to
-// discover repositories and to hear about status changes; all index reads and
-// writes go through the Git executable directly (see git.ts).
+// discover repositories and to hear about status changes; all index reads go
+// through the Git executable directly (see git.ts). StageGuard never writes the index.
 import type { Uri, Event } from 'vscode';
 
 export interface Repository {
@@ -18,8 +18,6 @@ export interface Repository {
     /** Fires on any repository state change, not only staging. */
     readonly onDidChange: Event<void>;
   };
-  /** Ask the Git extension to refresh its state, e.g. after StageGuard unstaged changes. */
-  status(): Promise<void>;
 }
 
 export interface GitAPI {
