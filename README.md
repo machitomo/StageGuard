@@ -96,6 +96,8 @@ Multiple repositories are supported. In Remote workspaces the extension runs on 
 
 Use Node.js 22 or later, npm, Git and VS Code. Run `npm ci`, `npm test`, `npm run test:host` and `npm run package` to build, check and package locally. F5 opens an Extension Development Host. Set `VSCODE_EXECUTABLE` to override the test executable.
 
+To release, bump the version in `package.json` and `CHANGELOG.md`, then push a `vX.Y.Z` tag. The [Publish workflow](.github/workflows/publish.yml) tests and packages the extension, publishes it to the Marketplace through Trusted Publishing, and creates a GitHub Release with the VSIX.
+
 ## License
 
 MIT © 2026 machitomo. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for bundled dependencies.

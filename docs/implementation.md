@@ -9,7 +9,7 @@
 - 設定は `window` スコープ。ユーザー設定とワークスペース設定を使用し、複数フォルダーで共通の値を読む。`inspectOnStartup` の初期値は `true`。オフの場合だけ既存の検出を通知済みとして扱う。
 - VS Codeの表示言語が日本語なら日本語、それ以外は英語。`src/messages.ts` は警告・出力、`package.nls*.json` はコマンドと設定文を担当する。
 - 名前は StageGuard、Publisher ID は `machitomo`、ライセンスは MIT © 2026 machitomo。`images/icon.svg` の青い盾と白いブランチを256pxの `images/icon.png` として同梱する。
-- 2026-12-18 に Publisher `machitomo` を作成し、1.0.3 から Visual Studio Marketplace で公開する（VSIX は Publisher 管理画面から手動アップロード）。名称は Marketplace と日米の商標データベースで確認済み。GitHub Release での VSIX 配布も続ける。
+- 2026-12-18 に Publisher `machitomo` を作成し、1.0.3 から Visual Studio Marketplace で公開する（初回は Publisher 管理画面から手動アップロード）。名称は Marketplace と日米の商標データベースで確認済み。以降は `vX.Y.Z` タグのプッシュで `.github/workflows/publish.yml` が動き、テスト・VSIX作成・Trusted Publishing（`vsce publish --oidc --packagePath`、vsce 4.1.1）でのMarketplace公開・VSIX付きGitHub Releaseの作成を行う。`workflow_dispatch` で手動実行すると公開せずにテストとVSIX作成だけを行う。
 - 解除単位は検出行を含むゼロコンテキストのハンク。対象範囲と同じハンク内の変更も含むことを確認画面に表示する。
 
 ## 仕様と実装の対応

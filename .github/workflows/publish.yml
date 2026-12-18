@@ -1,0 +1,87 @@
+# Publishes StageGuard when a version tag (vX.Y.Z) is pushed:
+# test -> package -> Visual Studio Marketplace (Trusted Publishing, no PAT) -> GitHub Release with the VSIX.
+# Marketplace side: Publisher "machitomo" > Trusted Publishing policy for machitomo/StageGuard, workflow publish.yml, no environment.
+# Run it manually (workflow_dispatch) to test and package without publishing.
+name: Publish
+
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # create the GitHub Release
+      id-token: write # OIDC token for Marketplace Trusted Publishing
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Check that the tag matches package.json
+        id: version
+        run: |
+          version=$(node -p "require('./package.json').version")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match package.json version $version"
+            exit 1
+          fi
+
+      - run: npm test
+
+      - run: npm run package
+
+      - name: Record the VSIX checksum
+        id: vsix
+        run: |
+          file="stageguard-${{ steps.version.outputs.version }}.vsix"
+          test -f "$file"
+          echo "file=$file" >> "$GITHUB_OUTPUT"
+          echo "sha256=$(sha256sum "$file" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.vsix.outputs.file }}
+          path: ${{ steps.vsix.outputs.file }}
+
+      - name: Publish to the Visual Studio Marketplace
+        if: github.ref_type == 'tag'
+        run: npx vsce publish --oidc --packagePath "${{ steps.vsix.outputs.file }}"
+
+      - name: Create the GitHub Release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.version.outputs.version }}
+          FILE: ${{ steps.vsix.outputs.file }}
+          SHA256: ${{ steps.vsix.outputs.sha256 }}
+        run: |
+          {
+            echo '## Changes'
+            echo
+            # The CHANGELOG section for this version, without its heading.
+            awk -v v="$VERSION" '$0 ~ "^## " { if (found) exit; if (index($0, "## " v " ") == 1) { found = 1; next } } found' CHANGELOG.md
+            echo
+            echo '## Install'
+            echo
+            echo 'Search for `StageGuard` in the VS Code Extensions view, or run `code --install-extension machitomo.stageguard`.'
+            echo
+            echo "To install this VSIX instead, download \`$FILE\` below, then select **… → Install from VSIX** in Extensions or run \`code --install-extension $FILE\`."
+            echo
+            echo "See [CHANGELOG.md](https://github.com/$GITHUB_REPOSITORY/blob/v$VERSION/CHANGELOG.md) for the full history."
+            echo
+            echo "SHA-256 of \`$FILE\`: \`$SHA256\`"
+          } > release-notes.md
+          gh release create "v$VERSION" "$FILE" --title "StageGuard $VERSION" --notes-file release-notes.md --verify-tag --latest

@@ -109,6 +109,8 @@ Windowsでは `scripts/dev.ps1` も使えます。`.tools` に `node-*-win-x64` 
 
 F5でExtension Development Hostを起動できます。変更後は `npm run compile` で再ビルドしてください。`test:host` はインストール済みVS Codeを使い、`.tools/host-profile` と `.tools/host-extensions-machitomo` の独立したプロファイルで検証します。別のVS Codeを使う場合は環境変数 `VSCODE_EXECUTABLE` を指定します。
 
+リリースは、`package.json` と `CHANGELOG.md` のバージョンを更新して `vX.Y.Z` のタグをプッシュします。[Publishワークフロー](.github/workflows/publish.yml)がテストとパッケージ作成を行い、Trusted PublishingでMarketplaceに公開してから、VSIXを添付したGitHub Releaseを作成します。
+
 ## ライセンス
 
 MIT © 2026 machitomo。依存ライブラリの表記は [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) にあります。
