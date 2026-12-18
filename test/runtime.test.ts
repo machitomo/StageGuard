@@ -27,7 +27,7 @@ async function setup(staged = false, duringStartup?: (git: GitRepository, refres
   const changed = new EventSource<void>(), opened = new EventSource<any>(), closed = new EventSource<any>(), configChanged = new EventSource<any>();
   const uri = { scheme: 'file', fsPath: root, toString: () => root };
   const changeFor = (name: string) => ({ uri: { fsPath: join(root, name) } });
-  const repository = { rootUri: uri, state: { indexChanges: staged ? [changeFor('a.ts')] : [], onDidChange: changed.event }, status: async () => { await refresh(); } };
+  const repository = { rootUri: uri, state: { indexChanges: staged ? [changeFor('a.ts')] : [], onDidChange: changed.event } };
   async function refresh() {
     const names = await git.run(['diff', '--cached', '--name-only', '-z']);
     repository.state.indexChanges = names.split('\0').filter(Boolean).map(changeFor);
@@ -105,15 +105,14 @@ test('runtime: startup warnings default to on, with English fallback and the cur
     const warning = app.dialogs[0]!;
     assert.match(warning.message, /review before committing/);
     assert.match(warning.options.detail, /a.ts:13/);
-    assert.deepEqual(warning.actions.map(a => a.title), ['Open Comment', 'Unstage', 'Ignore']);
+    assert.deepEqual(warning.actions.map(a => a.title), ['Open Comment', 'Ignore']);
     await app.nextScan(app.refresh);
     assert.equal(app.dialogs.length, 1);
     await app.commands.get('stageguard.settings')!();
     assert.deepEqual(app.executions.at(-1), ['workbench.action.openSettings', '@ext:machitomo.stageguard']);
-    app.responses.push(dialog => dialog.actions[1], () => undefined);
     app.commands.get('stageguard.inspect')!();
-    await until(() => app.dialogs.length === 3, 'confirmation in English');
-    assert.match(app.dialogs[2]!.options.detail, /Other hunks/);
+    await until(() => app.dialogs.length === 2, 'manual inspection in English');
+    assert.match(app.dialogs[1]!.message, /review before committing/);
     assert.match(await app.git.run(['show', ':a.ts']), /NOCOMMIT/);
   } finally { await app.dispose(); }
 });
@@ -132,44 +131,31 @@ test('runtime: startup baseline, automatic warnings, suppression, and restaging'
   } finally { await app.dispose(); }
 });
 
-test('runtime: confirmation unstages the selected hunk and leaves other changes intact', async () => {
-  const app = await setup();
-  try {
-    app.responses.push(dialog => dialog.actions.find((action: any) => action.title === 'ステージングを解除'), dialog => dialog.actions[0]);
-    const staged = app.initial.split('\n'); staged[1] += ' // DEBUG'; staged[10] = 'const v10 = 100;';
-    await writeFile(join(app.root, 'a.ts'), staged.join('\n')); await app.git.run(['add', '.']);
-    const working = [...staged]; working[5] = 'const v5 = 500;'; await writeFile(join(app.root, 'a.ts'), working.join('\n'));
-    await app.refresh();
-    await until(async () => !(await app.git.run(['show', ':a.ts'])).includes('DEBUG'), 'confirmed unstage');
-    assert.equal(app.dialogs.length, 2); assert.match(app.dialogs[1]!.options.detail, /別の変更ブロック/);
-    assert.match(await app.git.run(['show', ':a.ts']), /const v10 = 100/);
-    assert.equal(await readFile(join(app.root, 'a.ts'), 'utf8'), working.join('\n'));
-  } finally { await app.dispose(); }
-});
-
-test('runtime: open unstages without confirmation and shows the captured staged content', async () => {
+test('runtime: open shows the captured staged content and never changes the index', async () => {
   const app = await setup();
   try {
     app.responses.push(dialog => dialog.actions.find((action: any) => action.title === '非推奨コメントを開く'));
-    await writeFile(join(app.root, 'a.ts'), app.initial + '// NOCOMMIT\n'); await app.git.run(['add', '.']);
-    const working = '// worktree moved\n' + app.initial + '// NOCOMMIT\n';
+    const staged = app.initial.split('\n'); staged[1] += ' // DEBUG'; staged[10] = 'const v10 = 100;';
+    await writeFile(join(app.root, 'a.ts'), staged.join('\n')); await app.git.run(['add', '.']);
+    const working = '// worktree moved\n' + staged.join('\n');
     await writeFile(join(app.root, 'a.ts'), working);
+    const before = await app.git.run(['write-tree']);
     await app.refresh(); await until(() => app.executions.some(args => args[0] === 'vscode.diff'), 'staged diff');
-    assert.equal(app.dialogs.length, 1, 'no confirmation dialog');
-    assert.equal(await app.git.run(['show', ':a.ts']), app.initial);
+    assert.equal(app.dialogs.length, 1);
+    assert.deepEqual(app.dialogs[0]!.actions.map(a => a.title), ['非推奨コメントを開く', '無視する']);
+    assert.equal(await app.git.run(['write-tree']), before, 'the index is left alone');
     assert.equal(await readFile(join(app.root, 'a.ts'), 'utf8'), working);
     const command = app.executions.find(args => args[0] === 'vscode.diff')!;
     const provider = app.providers.get('stageguard');
     assert.equal(provider.provideTextDocumentContent(command[1]), app.initial);
-    assert.equal(provider.provideTextDocumentContent(command[2]), app.initial + '// NOCOMMIT\n');
-    assert.equal(command[4].selection.startLine, 12);
-    // The change was unstaged, so restaging it must warn again.
-    await app.git.run(['add', '.']); await app.refresh();
-    await until(() => app.dialogs.length === 2, 'warning after restaging');
+    assert.equal(provider.provideTextDocumentContent(command[2]), staged.join('\n'));
+    assert.equal(command[4].selection.startLine, 1);
+    // Opening counts as seeing the warning: it is not repeated while the comment stays staged.
+    await app.nextScan(app.refresh); assert.equal(app.dialogs.length, 1);
   } finally { await app.dispose(); }
 });
 
-test('runtime: open still shows the captured content when HEAD moved and unstaging is refused', async () => {
+test('runtime: open still shows the captured content when HEAD moved', async () => {
   const app = await setup();
   try {
     app.responses.push(async dialog => {
@@ -179,7 +165,6 @@ test('runtime: open still shows the captured content when HEAD moved and unstagi
     });
     await writeFile(join(app.root, 'a.ts'), app.initial + '// NOCOMMIT\n'); await app.git.run(['add', '.']);
     await app.refresh(); await until(() => app.executions.some(args => args[0] === 'vscode.diff'), 'staged diff');
-    assert.deepEqual(app.notices.splice(0), ['StageGuard: ステージ済みの内容が変わったため解除を中止しました。再検査します。']);
     assert.match(await app.git.run(['show', 'HEAD:a.ts']), /NOCOMMIT/, 'the commit is left alone');
     const command = app.executions.find(args => args[0] === 'vscode.diff')!;
     const provider = app.providers.get('stageguard');
@@ -188,16 +173,16 @@ test('runtime: open still shows the captured content when HEAD moved and unstagi
   } finally { await app.dispose(); }
 });
 
-test('runtime: cancellation preserves index; explicit inspection can repeat a warning', async () => {
+test('runtime: dismissing preserves the index; explicit inspection can repeat a warning', async () => {
   const app = await setup();
   try {
-    app.responses.push(dialog => dialog.actions.find((action: any) => action.title === 'ステージングを解除'), () => undefined);
     await writeFile(join(app.root, 'a.ts'), app.initial + '// DEBUG\n'); await app.git.run(['add', '.']); const before = await app.git.run(['write-tree']);
-    await app.refresh(); await until(() => app.dialogs.length === 2, 'cancel confirmation');
-    assert.equal(await app.git.run(['write-tree']), before);
-    app.commands.get('stageguard.inspect')!(); await until(() => app.dialogs.length === 3, 'manual inspection');
+    await app.refresh(); await until(() => app.dialogs.length === 1, 'warning');
+    await app.nextScan(app.refresh);
+    assert.equal(app.dialogs.length, 1); assert.equal(await app.git.run(['write-tree']), before);
+    app.commands.get('stageguard.inspect')!(); await until(() => app.dialogs.length === 2, 'manual inspection');
     app.closed.fire(app.repository);
-    await app.refresh(); await pause(100); assert.equal(app.dialogs.length, 3);
+    await app.refresh(); await pause(100); assert.equal(app.dialogs.length, 2);
   } finally { await app.dispose(); }
 });
 
@@ -282,12 +267,12 @@ test('runtime: the language setting overrides the display language and applies i
     await app.nextScan(async () => app.configChanged.fire({ affectsConfiguration: () => true }));
     await app.nextScan(async () => { await writeFile(join(app.root, 'a.ts'), app.initial + '// DEBUG\n'); await app.git.run(['add', '.']); await app.refresh(); });
     await until(() => app.dialogs.length === 1, 'Japanese warning');
-    assert.deepEqual(app.dialogs[0]!.actions.map(a => a.title), ['非推奨コメントを開く', 'ステージングを解除', '無視する']);
+    assert.deepEqual(app.dialogs[0]!.actions.map(a => a.title), ['非推奨コメントを開く', '無視する']);
     app.config.language = 'en';
     await app.nextScan(async () => app.configChanged.fire({ affectsConfiguration: () => true }));
     app.commands.get('stageguard.inspect')!();
     await until(() => app.dialogs.length === 2, 'English warning');
-    assert.deepEqual(app.dialogs[1]!.actions.map(a => a.title), ['Open Comment', 'Unstage', 'Ignore']);
+    assert.deepEqual(app.dialogs[1]!.actions.map(a => a.title), ['Open Comment', 'Ignore']);
     app.config.language = 'auto';
     await app.nextScan(async () => app.configChanged.fire({ affectsConfiguration: () => true }));
     app.commands.get('stageguard.inspect')!();

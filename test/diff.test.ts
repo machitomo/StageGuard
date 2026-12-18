@@ -10,7 +10,7 @@ test('parses added lines and ignores deletions, file headers, and EOF markers', 
 
 test('parses new files, deletions, renames, binary changes, and symlinks', () => {
   const files = parseDiff('diff --git a/new.go b/new.go\nnew file mode 100644\n--- /dev/null\n+++ b/new.go\n@@ -0,0 +1 @@\n+// DEBUG\ndiff --git a/old b/old\n--- a/old\n+++ /dev/null\n@@ -1 +0,0 @@\n-old\ndiff --git a/a.ts b/b.ts\nrename from a.ts\nrename to b.ts\n--- a/a.ts\n+++ b/b.ts\n@@ -1 +1 @@\n-old\n+// DEBUG\ndiff --git a/bin b/bin\nBinary files a/bin and b/bin differ\ndiff --git a/link b/link\nnew file mode 120000\n--- /dev/null\n+++ b/link\n@@ -0,0 +1 @@\n+target\n');
-  assert.equal(files[0]?.newFileMode, '100644');
+  assert.equal(files[0]?.oldBlob, undefined);
   assert.equal(files[1]?.path, '');
   assert.deepEqual([files[2]?.oldPath, files[2]?.path], ['a.ts', 'b.ts']);
   assert.equal(files[3]?.binary, true);

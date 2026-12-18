@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- StageGuardは警告だけを行うようにしました。「ステージングを解除」ボタンを削除し、「非推奨コメントを開く」はステージングを解除せずに差分だけを開きます。解除や修正はソース管理などからご自身で行ってください。
+
+StageGuard now only warns. The Unstage button is gone, and Open Comment opens the diff without unstaging anything. Unstage or fix the change yourself, for example from Source Control.
+
 ## 1.0.3 — 2026-12-18
 
 - Visual Studio Marketplaceで公開しました。READMEのインストール手順をMarketplace版に変更し、VSIXでのインストールは別の方法として残しました。動作に変更はありません。

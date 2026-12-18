@@ -30,8 +30,6 @@ export interface DiffFile {
   newBlob?: string;
   /** Repository-relative path with `/` separators, as staged. */
   path: string;
-  /** File mode of a new file (e.g. `100644`), needed to unstage it as a deletion patch. */
-  newFileMode?: string;
   hunks: Hunk[];
   added: AddedLine[];
   binary: boolean;
@@ -47,8 +45,6 @@ export interface Finding {
   comment: string;
   /** The configured keywords that matched, in their configured spelling. */
   keywords: string[];
-  /** Hunk index in the file's `DiffFile.hunks`; "Unstage" works per hunk. */
-  hunk: number;
   /**
    * Stable identity used for "already warned/ignored" bookkeeping. It is built
    * from HEAD-side coordinates so that unrelated insertions above the comment
