@@ -1,4 +1,4 @@
-# StageGuard 1.0.3 実装メモ
+# StageGuard 1.0.4 実装メモ
 
 元の仕様: https://app.notion.com/p/435858feec3881aebbe4e8dc154179b6
 
@@ -55,6 +55,6 @@
 
 2026-12-18、1.0.3 でREADMEのインストール手順をMarketplace版に変更した。動作の変更はない。
 
-同日、警告専用に方針を変更した。「ステージングを解除」ボタン、「非推奨コメントを開く」時の自動解除、`GitRepository.unstage` と部分解除用のパッチ生成を削除した。macOS で `npm test` 57 件が成功。
+同日、1.0.4 で警告専用に方針を変更した。「ステージングを解除」ボタン、「非推奨コメントを開く」時の自動解除、`GitRepository.unstage` と部分解除用のパッチ生成を削除し、スクリーンショットを2ボタンの警告に更新した。macOS で `npm test` 57 件と、VS Code 1.151.0 のExtension Hostでの `npm run test:host` 6項目が成功した。
 
-macOS/Linux、Remote、Marketplaceでの配布は、このWindows環境では実機検証していない。
+Linux と Remote は実機検証していない。
