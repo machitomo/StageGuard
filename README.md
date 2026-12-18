@@ -32,7 +32,7 @@ Run **StageGuard: Inspect Staged Changes** in the Command Palette to revisit ign
 
 ### Install from a VSIX
 
-Without Marketplace access, download `stageguard-1.0.3.vsix` from the [latest release](https://github.com/machitomo/StageGuard/releases/latest). In Extensions, select **… → Install from VSIX** and choose the file, or run `code --install-extension stageguard-1.0.3.vsix`. A VSIX install does not update automatically. Installing from the Marketplace later replaces it.
+Without Marketplace access, download `stageguard-1.0.4.vsix` from the [latest release](https://github.com/machitomo/StageGuard/releases/latest). In Extensions, select **… → Install from VSIX** and choose the file, or run `code --install-extension stageguard-1.0.4.vsix`. A VSIX install does not update automatically. Installing from the Marketplace later replaces it.
 
 To build the VSIX yourself, use Node.js 22 or later, npm and Git:
 

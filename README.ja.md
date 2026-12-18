@@ -28,7 +28,7 @@ StageGuardは警告するだけで、インデックスや作業中のファイ�
 
 ### VSIXからのインストール
 
-Marketplaceを使えない環境では、[最新のリリース](https://github.com/machitomo/StageGuard/releases/latest)から `stageguard-1.0.3.vsix` をダウンロードし、拡張機能画面の「…」→ **VSIXからのインストール**で指定します。`code --install-extension stageguard-1.0.3.vsix` でもインストールできます。VSIX版は自動更新されません。あとからMarketplace版をインストールすると置き換わります。
+Marketplaceを使えない環境では、[最新のリリース](https://github.com/machitomo/StageGuard/releases/latest)から `stageguard-1.0.4.vsix` をダウンロードし、拡張機能画面の「…」→ **VSIXからのインストール**で指定します。`code --install-extension stageguard-1.0.4.vsix` でもインストールできます。VSIX版は自動更新されません。あとからMarketplace版をインストールすると置き換わります。
 
 自分でVSIXを作成する場合は、Node.js 22以降、npm、Gitを用意して次を実行します。
 
